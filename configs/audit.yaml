@@ -1,0 +1,15 @@
+# 质检与 profile 校验阈值（唯一来源，改阈值不改代码）
+# profile_limits 与 07 §1.1、08 §1.1 同一份口径：校验器超限即拒绝，不静默降级。
+profile_limits:
+  definition_max_bytes: 65536        # 规范化 JSON 序列化后的定义总字节数 ≤ 64 KB
+  max_depth: 4                       # output.fields[].attributes 为最深处
+  max_fields: 32                     # output.fields 条数
+  enum_max_items: 32                 # 单个 enum 的 values 项数
+  enum_value_max_chars: 64           # 单个枚举值字符数
+  enum_total_max_items: 512          # 全部枚举值总规模（跨字段累加）
+  max_length_limit: 512              # string 的 max_length 上限
+  prompt_system_max_chars: 4000      # prompt.system 长度
+  prompt_total_max_chars: 8000       # prompt 段总长
+  mask_max_rules: 32                 # mask 规则条数
+  pattern_max_chars: 256             # pattern 长度
+  max_new_tokens_limit: 1024         # 渲染后提示 + max_new_tokens 不得超过配方 cutoff_len

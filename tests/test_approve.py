@@ -1,11 +1,11 @@
-from tests.conftest import API, make_payload, to_jsonl, upload
+from tests.conftest import API, PROFILE, make_payload, to_jsonl, upload
 
 
 def _upload(client, rows, name):
     resp = client.post(
         f"{API}/datasets",
         files={"file": (f"{name}.jsonl", to_jsonl(rows), "application/jsonl")},
-        data={"name": name},
+        data={"name": name, **PROFILE},
     )
     assert resp.status_code == 201, resp.text
     return resp.json()
@@ -57,6 +57,18 @@ def test_reject_dataset(client):
     resp = client.post(f"{API}/datasets/{body['dataset_id']}/approve", json={"approved": False})
     assert resp.status_code == 200
     assert resp.json()["state"] == "REJECTED"
+
+
+def test_approve_requires_real_boolean(client):
+    """审批开关必须是 JSON 布尔：字符串 "false" 不能因 bool("false") 而被当成通过。"""
+    body = _upload(client, [make_payload("布尔参数校验样本")], "bool")
+    bad = client.post(f"{API}/datasets/{body['dataset_id']}/approve", json={"approved": "false"})
+    assert bad.status_code == 400
+    assert bad.json()["code"] == "TL-4001"
+
+    ok = client.post(f"{API}/datasets/{body['dataset_id']}/approve", json={"approved": False})
+    assert ok.status_code == 200
+    assert ok.json()["state"] == "REJECTED"
 
 
 def test_reject_is_terminal_and_cannot_be_approved(client):

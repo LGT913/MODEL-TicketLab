@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -26,10 +25,14 @@ from backend.config import (  # noqa: E402
     SPLITS_DIR,
     TRUNCATE_HARD_RATIO,
 )
-from worker.schema import validate_payload  # noqa: E402
+from backend.profiles import (  # noqa: E402
+    default_definition,
+    definition_field_names,
+    schema_validate,
+    token_len,
+)
 from worker.security import mask_any  # noqa: E402
 
-TOKEN_RE = re.compile(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]")
 NEAR_DUP_WINDOW = 200
 MAX_COMPARISONS = 200_000
 LEAK_CANDIDATE_CAP = 200
@@ -46,6 +49,7 @@ class AuditResult:
     hard_errors: list[dict] = field(default_factory=list)
     warnings: list[dict] = field(default_factory=list)
     error_samples: list[dict] = field(default_factory=list)
+    field_dist: dict[str, dict[str, int]] = field(default_factory=dict)
 
     @property
     def hard_error_count(self) -> int:
@@ -53,11 +57,6 @@ class AuditResult:
 
     def to_report(self) -> dict:
         return {**asdict(self), "hard_error_count": self.hard_error_count}
-
-
-def token_len(text: str) -> int:
-    """中英混排的确定性长度度量，避免引入分词依赖。"""
-    return len(TOKEN_RE.findall(text))
 
 
 def shingles(text: str, size: int = 3) -> set[str]:
@@ -154,12 +153,19 @@ def audit_rows(
     line_errors: list[dict] | None = None,
     cutoff_len: int = CUTOFF_LEN,
     frozen_inputs: list[str] | None = None,
+    definition: dict | None = None,
 ) -> AuditResult:
     """分母口径：dup_rate / truncate_ratio 以「通过 VR-02 的有效行」为分母，
-    schema_error_count 以「全部解析行」为分母，二者不混用。"""
+    schema_error_count 以「全部解析行」为分母，二者不混用。
+
+    字段集合与约束一律取自 `definition`（profile 声明），未传时用内置示例 profile。
+    """
     result = AuditResult()
     line_errors = line_errors or []
     frozen_inputs = frozen_inputs or []
+    definition = definition or default_definition()
+    field_names = definition_field_names(definition)
+    field_dist: dict[str, dict[str, int]] = {name: {} for name in field_names}
 
     for err in line_errors:
         result.schema_error_count += 1
@@ -197,7 +203,14 @@ def audit_rows(
             result.schema_error_count += 1
             result.hard_errors.append({"line": line, "code": "VR-03", "reason": "output 不是合法 JSON"})
             continue
-        for problem in validate_payload(payload):
+        if isinstance(payload, dict):
+            for name in field_names:
+                if name not in payload:
+                    continue
+                raw_value = payload[name]
+                key = raw_value if isinstance(raw_value, str) else json.dumps(raw_value, ensure_ascii=False)
+                field_dist[name][key] = field_dist[name].get(key, 0) + 1
+        for problem in schema_validate(payload, definition):
             result.schema_error_count += 1
             result.hard_errors.append({"line": line, "code": problem.split()[0], "reason": problem})
 
@@ -242,16 +255,22 @@ def audit_rows(
                 }
             )
 
+    result.field_dist = field_dist
     result.error_samples = result.hard_errors[:ERROR_SAMPLE_LIMIT]
     return result
 
 
-def audit_file(path: Path, splits_dir: Path | None = None, cutoff_len: int = CUTOFF_LEN) -> AuditResult:
+def audit_file(
+    path: Path,
+    splits_dir: Path | None = None,
+    cutoff_len: int = CUTOFF_LEN,
+    definition: dict | None = None,
+) -> AuditResult:
     from backend.ingest import parse_jsonl
 
     raw = Path(path).read_bytes()
     parsed = parse_jsonl(raw, str(path))
-    return audit_rows(parsed.rows, parsed.line_errors, cutoff_len, load_frozen_inputs(splits_dir))
+    return audit_rows(parsed.rows, parsed.line_errors, cutoff_len, load_frozen_inputs(splits_dir), definition)
 
 
 def _main(argv: list[str]) -> int:
@@ -263,17 +282,37 @@ def _main(argv: list[str]) -> int:
     audit.add_argument("--out", default="")
     audit.add_argument("--cutoff-len", type=int, default=CUTOFF_LEN)
     audit.add_argument("--splits-dir", default=str(SPLITS_DIR))
+    audit.add_argument("--profile", default="", help="profile YAML 路径；缺省用内置示例 profile")
 
     mask = sub.add_parser("mask", help="输出脱敏后的 JSONL")
     mask.add_argument("--input", required=True)
     mask.add_argument("--out", required=True)
 
+    split = sub.add_parser("split", help="按组切分 train/val/test（07 §4.1）")
+    split.add_argument("--input", required=True)
+    split.add_argument("--out", default=str(SPLITS_DIR))
+    split.add_argument("--seed", type=int, default=42)
+
+    freeze = sub.add_parser("freeze", help="冻结测试集（FZ-01~FZ-06）")
+    freeze.add_argument("--split", required=True)
+    freeze.add_argument("--out", required=True)
+    freeze.add_argument("--force", action="store_true", help="二次冻结，记 CHANGELOG")
+
+    leak = sub.add_parser("leak", help="检查切分泄漏（LK-01/LK-02）")
+    leak.add_argument("--splits-dir", default=str(SPLITS_DIR))
+
+    verify = sub.add_parser("verify-frozen", help="校验冻结集 FZ-01/02/03/06")
+    verify.add_argument("--frozen", required=True)
+    verify.add_argument("--meta", default="")
+
     args = parser.parse_args(argv)
     if args.cmd == "audit":
         from backend.errors import ApiError
+        from backend.profiles import load_definition_file
 
         try:
-            result = audit_file(Path(args.input), Path(args.splits_dir), args.cutoff_len)
+            definition = load_definition_file(args.profile) if args.profile else None
+            result = audit_file(Path(args.input), Path(args.splits_dir), args.cutoff_len, definition)
         except ApiError as exc:
             print(json.dumps({"code": exc.code, "message": exc.message, "detail": exc.detail}, ensure_ascii=False), file=sys.stderr)
             return 2
@@ -294,6 +333,28 @@ def _main(argv: list[str]) -> int:
             out_lines.append(json.dumps(masked, ensure_ascii=False))
         Path(args.out).write_text("\n".join(out_lines) + "\n", encoding="utf-8")
         print(f"masked {len(out_lines)} rows -> {args.out}")
+        return 0
+
+    if args.cmd in ("split", "freeze", "leak", "verify-frozen"):
+        from backend.errors import ApiError
+        from worker.split import freeze_split, split_file, verify_frozen, verify_split_dir
+
+        try:
+            if args.cmd == "split":
+                payload = split_file(Path(args.input), Path(args.out), args.seed)
+            elif args.cmd == "freeze":
+                payload = freeze_split(Path(args.split), Path(args.out), args.force)
+            elif args.cmd == "leak":
+                payload = verify_split_dir(Path(args.splits_dir))
+            else:
+                problems = verify_frozen(Path(args.frozen), Path(args.meta) if args.meta else None)
+                payload = {"ok": not problems, "problems": problems}
+        except ApiError as exc:
+            print(json.dumps({"code": exc.code, "message": exc.message, "detail": exc.detail}, ensure_ascii=False), file=sys.stderr)
+            return 2
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        if args.cmd in ("leak", "verify-frozen"):
+            return 0 if payload["ok"] else 1
         return 0
     return 2
 

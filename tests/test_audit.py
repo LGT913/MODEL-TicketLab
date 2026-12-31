@@ -35,7 +35,20 @@ def test_audit_invalid_enum_counts_hard_error():
     rows[0]["output"] = json.dumps(payload, ensure_ascii=False)
     result = audit_rows(rows)
     codes = {e["code"] for e in result.hard_errors}
-    assert {"VR-04", "VR-05", "VR-03"} <= codes
+    # 目标 profile 驱动的错误码：枚举越界 VR-04、布尔类型错 VR-05
+    assert {"VR-04", "VR-05"} <= codes
+
+
+def test_audit_missing_required_and_extra_field_are_vr03():
+    rows = _rows(2, "结构错误")
+    rows[0]["output"] = json.dumps({"issue_type": "退款", "sentiment": "positive"}, ensure_ascii=False)
+    rows[1]["output"] = json.dumps(
+        {"issue_type": "退款", "sentiment": "positive", "refund_request": True, "extra": 1}, ensure_ascii=False
+    )
+    result = audit_rows(rows)
+    codes = {e["code"] for e in result.hard_errors}
+    assert "VR-03" in codes
+    assert result.schema_error_count >= 2
 
 
 def test_audit_truncate_ratio_escalates_to_hard_error():

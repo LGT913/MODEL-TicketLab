@@ -26,9 +26,17 @@ ERROR_SAMPLE_LIMIT = 20
 # 内部接口鉴权（06 §1）：worker 必须带 X-Worker-Token，缺失即拒
 WORKER_TOKEN = os.getenv("TICKETLAB_WORKER_TOKEN", "local-worker-token")
 
-ISSUE_TYPES = ("退款", "物流", "质量", "发票", "账号", "其他")
-SENTIMENTS = ("positive", "neutral", "negative")
-REQUIRED_OUTPUT_FIELDS = ("issue_type", "order_id", "sentiment", "refund_request", "product_category")
+# 本地推理端（06 §3.13 预览）：Ollama 只在本机监听，两路都超时才判 TL-5041
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
+PREVIEW_MAX_CHARS = 2000
+PREVIEW_TIMEOUT_SECONDS = 60.0
+
+# peft 预览只加载 data/ 下的本地模型目录，或下面已登记的基础模型（离线加载，不隐式联网）
+PEFT_MODEL_ALLOW = frozenset(
+    item.strip() for item in os.getenv("TICKETLAB_PEFT_MODELS", "Qwen/Qwen2.5-1.5B-Instruct").split(",") if item.strip()
+)
+
+# 字段定义唯一来源是 profile（07 §1）：代码内不保留任何字段/枚举常量。
 
 
 def ensure_dirs() -> None:

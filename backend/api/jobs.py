@@ -42,6 +42,17 @@ def _iso_after(seconds: int) -> str:
     return (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat(timespec="seconds")
 
 
+def _attempt_value(payload: dict) -> int:
+    """attempt 必须是整数：反序列化后的脏值一律 TL-4001，而不是 500。"""
+    value = payload.get("attempt", -1)
+    if isinstance(value, bool) or not isinstance(value, int):
+        try:
+            value = int(value)
+        except (TypeError, ValueError):
+            raise ApiError("TL-4001", "attempt 必须是整数", {"attempt": value}) from None
+    return value
+
+
 def _job(conn: sqlite3.Connection, job_id: str) -> sqlite3.Row:
     row = conn.execute("SELECT * FROM job WHERE job_id = ?", (job_id,)).fetchone()
     if row is None:
@@ -55,6 +66,9 @@ def _payload(conn: sqlite3.Connection, row: sqlite3.Row, with_events: bool = Fal
         error = {"code": row["error_code"], "message": row["error_message"]}
     body = {
         "job_id": row["job_id"],
+        "profile_id": row["profile_id"],
+        "profile_version": row["profile_version"],
+        "definition_sha256": row["definition_sha256"],
         "dataset_id": row["dataset_id"],
         "recipe_id": row["recipe_id"],
         "state": row["state"],
@@ -81,14 +95,58 @@ def _payload(conn: sqlite3.Connection, row: sqlite3.Row, with_events: bool = Fal
                 (row["job_id"],),
             ).fetchall()
         ]
-        body["artifacts"] = [
-            dict(a)
-            for a in conn.execute(
-                "SELECT kind, path, sha256, size_bytes, meta_json, created_at FROM artifact WHERE job_id = ?",
-                (row["job_id"],),
-            ).fetchall()
-        ]
+        # 与 GET /jobs/{id}/artifacts 共用同一查询：软删除产物在详情里也不出现
+        body["artifacts"] = _artifact_items(conn, row["job_id"])
     return body
+
+
+# ---------------------------------------------------------------- 产物（06 §3.8、FR-10）
+
+
+def _artifact_items(conn: sqlite3.Connection, job_id: str) -> list[dict]:
+    rows = conn.execute(
+        "SELECT kind, path, sha256, size_bytes, meta_json, created_at FROM artifact"
+        " WHERE job_id = ? AND is_deleted = 0 ORDER BY created_at, kind",
+        (job_id,),
+    ).fetchall()
+    items = []
+    for row in rows:
+        try:
+            meta = json.loads(row["meta_json"] or "{}")
+        except json.JSONDecodeError:
+            meta = {}
+        items.append(
+            {
+                "kind": row["kind"],
+                "path": row["path"],
+                "sha256": row["sha256"],
+                "size_bytes": row["size_bytes"],
+                "meta": meta,
+                "created_at": row["created_at"],
+            }
+        )
+    return items
+
+
+@router.get("/jobs/{job_id}/artifacts")
+def list_artifacts(job_id: str, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+    """产物明细：软删除的行不再出现，删除训练记录不影响已发布产物的可查询性（FR-10）。"""
+    _job(conn, job_id)
+    items = _artifact_items(conn, job_id)
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/jobs/{job_id}/release")
+def get_release(job_id: str, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+    """发布状态只读（09 §6 第 1 条：合并/GGUF/量化走手工搬运，不提供一键部署接口）。"""
+    row = _job(conn, job_id)
+    exported = [item for item in _artifact_items(conn, job_id) if item["kind"] in ("MERGED", "GGUF")]
+    return {
+        "job_id": job_id,
+        "release_state": row["release_state"],
+        "manual": True,
+        "artifacts": exported,
+    }
 
 
 def _write_orphan(job_id: str, attempt: int, payload: dict) -> None:
@@ -112,9 +170,35 @@ def _write_orphan(job_id: str, attempt: int, payload: dict) -> None:
 # ---------------------------------------------------------------- 任务
 
 
-def _replay(conn: sqlite3.Connection, existing: sqlite3.Row, fp: str) -> dict:
-    if existing["idem_fingerprint"] != fp:
-        raise ApiError("TL-4002", "幂等键已被不同请求占用", {"existing_job_id": existing["job_id"]})
+def _replay(
+    conn: sqlite3.Connection,
+    existing: sqlite3.Row,
+    profile_id: str,
+    dataset_id: str,
+    recipe_id: str,
+    declared_version: str = "",
+) -> dict:
+    """同一幂等键只允许同一请求体：任一标识不一致即 TL-4002（05 §1.3）。"""
+    mismatch = (
+        existing["profile_id"] != profile_id
+        or existing["dataset_id"] != dataset_id
+        or existing["recipe_id"] != recipe_id
+        or (declared_version and declared_version != str(existing["profile_version"]))
+    )
+    if mismatch:
+        raise ApiError(
+            "TL-4002",
+            "幂等键已被不同请求占用",
+            {
+                "existing_job_id": existing["job_id"],
+                "existing": {
+                    "profile_id": existing["profile_id"],
+                    "profile_version": existing["profile_version"],
+                    "dataset_id": existing["dataset_id"],
+                    "recipe_id": existing["recipe_id"],
+                },
+            },
+        )
     return _payload(conn, existing)
 
 
@@ -125,22 +209,59 @@ def create_job(
     idempotency_key: str = Header(..., alias="Idempotency-Key"),
     conn: sqlite3.Connection = Depends(get_conn),
 ) -> dict:
+    profile_id = str(payload.get("profile_id", "")).strip()
     dataset_id = str(payload.get("dataset_id", "")).strip()
     recipe_id = str(payload.get("recipe_id", "")).strip()
-    if not dataset_id or not recipe_id:
-        raise ApiError("TL-4001", "dataset_id 与 recipe_id 必填", {})
+    if not profile_id or not dataset_id or not recipe_id:
+        raise ApiError("TL-4001", "profile_id、dataset_id 与 recipe_id 必填", {})
 
-    fp = fingerprint(dataset_id, recipe_id)
+    declared = str(payload.get("profile_version", "")).strip()
 
     # 幂等优先（05 §1.3）：已有键无论依赖是否仍可用都按原任务回放，不再校验依赖
     existing = conn.execute("SELECT * FROM job WHERE idempotency_key = ?", (idempotency_key,)).fetchone()
     if existing is not None:
         response.status_code = 200
-        return _replay(conn, existing, fp)
+        return _replay(conn, existing, profile_id, dataset_id, recipe_id, declared)
 
     dataset = conn.execute("SELECT * FROM dataset WHERE dataset_id = ?", (dataset_id,)).fetchone()
     if dataset is None:
         raise ApiError("TL-4041", "数据集不存在", {"dataset_id": dataset_id})
+
+    # 版本来源固定为数据集绑定；客户端传入的版本只做一致性校验
+    if declared and declared != str(dataset["profile_version"]):
+        raise ApiError(
+            "TL-4001",
+            "profile_version 与数据集绑定不一致（不做自动升级）",
+            {"declared": declared, "dataset_profile_version": dataset["profile_version"]},
+        )
+    if dataset["profile_id"] != profile_id:
+        raise ApiError(
+            "TL-4093",
+            "数据集绑定的 profile 与请求不一致",
+            {
+                "reason": "PROFILE_BINDING_MISMATCH",
+                "requested": profile_id,
+                "dataset": {"profile_id": dataset["profile_id"], "profile_version": dataset["profile_version"]},
+            },
+        )
+
+    profile = conn.execute(
+        "SELECT * FROM profile WHERE profile_id = ? AND version = ?",
+        (profile_id, dataset["profile_version"]),
+    ).fetchone()
+    if profile is None:
+        raise ApiError(
+            "TL-4001",
+            "profile 版本不存在",
+            {"profile_id": profile_id, "version": dataset["profile_version"]},
+        )
+    if profile["status"] != "ACTIVE":
+        raise ApiError(
+            "TL-4093",
+            "profile 版本不是 ACTIVE",
+            {"profile_id": profile_id, "version": profile["version"], "status": profile["status"]},
+        )
+
     if dataset["state"] != "APPROVED":
         raise ApiError("TL-4092", "数据集未审批", {"current_state": dataset["state"]})
 
@@ -148,16 +269,21 @@ def create_job(
     if recipe is None or not recipe["is_active"]:
         raise ApiError("TL-4221", "配方不存在或已停用", {"recipe_id": recipe_id})
 
+    fp = fingerprint(profile_id, profile["version"], profile["definition_sha256"], dataset_id, recipe_id)
+
     job_id = "job_" + uuid.uuid4().hex[:12]
     try:
         conn.execute(
-            "INSERT INTO job (job_id, idempotency_key, idem_fingerprint, dataset_id, recipe_id, state, attempt,"
-            " recipe_snapshot, dataset_sha256, release_state, created_at, updated_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO job (job_id, idempotency_key, idem_fingerprint, profile_id, profile_version,"
+            " definition_sha256, dataset_id, recipe_id, state, attempt, recipe_snapshot, dataset_sha256,"
+            " release_state, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 job_id,
                 idempotency_key,
                 fp,
+                profile_id,
+                profile["version"],
+                profile["definition_sha256"],
                 dataset_id,
                 recipe_id,
                 "QUEUED",
@@ -173,6 +299,22 @@ def create_job(
             "INSERT INTO job_event (job_id, from_state, to_state, attempt, note, created_at) VALUES (?,?,?,?,?,?)",
             (job_id, None, "QUEUED", 0, "CREATED", now()),
         )
+        # 写锁已持有时再核一次状态：避免「检查 ACTIVE → 停用提交 → 插入队列」留下引用 DISABLED 的任务
+        guard = conn.execute(
+            "SELECT status FROM profile WHERE profile_id = ? AND version = ?",
+            (profile_id, profile["version"]),
+        ).fetchone()
+        if guard is None or guard["status"] != "ACTIVE":
+            conn.rollback()
+            raise ApiError(
+                "TL-4093",
+                "profile 版本在创建任务期间被停用",
+                {
+                    "profile_id": profile_id,
+                    "version": profile["version"],
+                    "status": guard["status"] if guard is not None else "MISSING",
+                },
+            )
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
@@ -180,7 +322,7 @@ def create_job(
         if winner is None:
             raise
         response.status_code = 200
-        return _replay(conn, winner, fp)
+        return _replay(conn, winner, profile_id, dataset_id, recipe_id, declared)
 
     return _payload(conn, _job(conn, job_id))
 
@@ -278,6 +420,27 @@ def cancel_job(
 @router.post("/jobs/{job_id}/retry")
 def retry_job(job_id: str, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
     row = _job(conn, job_id)
+    # 05 §1.8：profile 停用后禁止 retry/重新评测；旧库无 profile 快照的任务同样不可重试
+    if not row["definition_sha256"]:
+        raise ApiError(
+            "TL-4093",
+            "任务缺少 profile 快照（旧库不可验证数据），不可重试",
+            {"job_id": job_id, "reason": "PROFILE_UNVERIFIABLE"},
+        )
+    profile = conn.execute(
+        "SELECT status FROM profile WHERE profile_id = ? AND version = ?",
+        (row["profile_id"], row["profile_version"]),
+    ).fetchone()
+    if profile is None or profile["status"] != "ACTIVE":
+        raise ApiError(
+            "TL-4093",
+            "profile 已停用，禁止重试或重新评测",
+            {
+                "profile_id": row["profile_id"],
+                "version": row["profile_version"],
+                "status": profile["status"] if profile is not None else "MISSING",
+            },
+        )
     has_adapter = conn.execute(
         "SELECT 1 FROM artifact WHERE job_id = ? AND kind = 'ADAPTER' AND is_deleted = 0", (job_id,)
     ).fetchone()
@@ -296,6 +459,22 @@ def retry_job(job_id: str, conn: sqlite3.Connection = Depends(get_conn)) -> dict
             {"current_state": fresh["state"], "allowed": ["FAILED", "TIMED_OUT"]},
         )
     log_event(conn, job_id, row["state"], "QUEUED", row["attempt"], "retry")
+    # 同 create_job：写锁内复核 profile 仍为 ACTIVE，避免与 disable 交错
+    guard = conn.execute(
+        "SELECT status FROM profile WHERE profile_id = ? AND version = ?",
+        (row["profile_id"], row["profile_version"]),
+    ).fetchone()
+    if guard is None or guard["status"] != "ACTIVE":
+        conn.rollback()
+        raise ApiError(
+            "TL-4093",
+            "profile 版本在重试期间被停用",
+            {
+                "profile_id": row["profile_id"],
+                "version": row["profile_version"],
+                "status": guard["status"] if guard is not None else "MISSING",
+            },
+        )
     conn.commit()
     return {**_payload(conn, _job(conn, job_id)), "reuse_adapter": has_adapter is not None}
 
@@ -311,7 +490,8 @@ def claim(payload: dict, conn: sqlite3.Connection = Depends(get_conn)):
 
     for _ in range(3):
         candidate = conn.execute(
-            "SELECT job_id FROM job WHERE state = 'QUEUED' ORDER BY created_at, rowid LIMIT 1"
+            "SELECT job_id FROM job WHERE state = 'QUEUED' AND definition_sha256 <> ''"
+            " ORDER BY created_at, rowid LIMIT 1"
         ).fetchone()
         if candidate is None:
             return Response(status_code=204)
@@ -327,6 +507,10 @@ def claim(payload: dict, conn: sqlite3.Connection = Depends(get_conn)):
             row = _job(conn, job_id)
             log_event(conn, job_id, "QUEUED", "TRAINING", row["attempt"], f"claimed by {worker_id}")
             conn.commit()
+            profile = conn.execute(
+                "SELECT * FROM profile WHERE profile_id = ? AND version = ?",
+                (row["profile_id"], row["profile_version"]),
+            ).fetchone()
             return {
                 "job_id": job_id,
                 "attempt": row["attempt"],
@@ -335,6 +519,12 @@ def claim(payload: dict, conn: sqlite3.Connection = Depends(get_conn)):
                 "recipe": json.loads(row["recipe_snapshot"]),
                 "dataset_path": f"data/raw/{row['dataset_sha256']}.jsonl",
                 "output_dir": f"artifacts/{job_id}/adapter/{row['attempt']}",
+                "profile": {
+                    "profile_id": row["profile_id"],
+                    "version": row["profile_version"],
+                    "definition_sha256": row["definition_sha256"],
+                    "definition": json.loads(profile["definition_json"]) if profile is not None else None,
+                },
             }
         conn.rollback()
 
@@ -356,7 +546,7 @@ def heartbeat(
     conn: sqlite3.Connection = Depends(get_conn),
 ) -> dict:
     worker_id = str(payload.get("worker_id", ""))
-    attempt = int(payload.get("attempt", -1))
+    attempt = _attempt_value(payload)
     _job(conn, job_id)
     expires = _iso_after(LEASE_SECONDS)
     cur = conn.execute(
@@ -378,7 +568,7 @@ def submit_result(
     conn: sqlite3.Connection = Depends(get_conn),
 ) -> dict:
     worker_id = str(payload.get("worker_id", ""))
-    attempt = int(payload.get("attempt", -1))
+    attempt = _attempt_value(payload)
     artifact = payload.get("artifact") or {}
 
     row = _job(conn, job_id)
@@ -442,7 +632,7 @@ def confirm_cancel(
 ) -> dict:
     """worker 确认子进程已退出后调用：必须带发起取消时的 worker_id 与取消代次（attempt）。"""
     worker_id = str(payload.get("worker_id", ""))
-    attempt = int(payload.get("attempt", -1))
+    attempt = _attempt_value(payload)
     if not worker_id or attempt < 0:
         raise ApiError("TL-4001", "worker_id 与 attempt 必填", {})
 
@@ -467,7 +657,7 @@ def report_failure(
     conn: sqlite3.Connection = Depends(get_conn),
 ) -> dict:
     worker_id = str(payload.get("worker_id", ""))
-    attempt = int(payload.get("attempt", -1))
+    attempt = _attempt_value(payload)
     message = str(payload.get("message", ""))[:200]
     row = _job(conn, job_id)
 

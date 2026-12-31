@@ -1,8 +1,9 @@
 # 11 版本管理与 CHANGELOG
 
-> 文档版本：v0.1　｜　日期：2026-12-31　｜　对应代码版本：v0.1.0
+> 文档版本：v0.2　｜　日期：2026-12-31　｜　对应代码版本：v0.1.0
 > 上游：[README 第 6 节变更规则](./README.md)、[09 开发计划](./09-开发计划与排期.md)、[10 测试计划](./10-测试计划与用例.md)
 > 本文档的作用：定义单人项目的分支/提交/版本/产物命名规则，并给出首版 CHANGELOG。
+> v0.2 变更（2026-12-31）：§6 产物版本命名去工单专名——文件名一律不含方向字样，产物与演示材料只用 `job_id` / `exp_id` 定位，方向由 `MANIFEST.json` / `run.yaml` 的 profile 三元组关联；`MANIFEST.json` 字段补 profile 三元组；新增「演示清单必须含一个非工单方向」的要求。
 
 ---
 
@@ -142,9 +143,13 @@ Tag 规则：
 
 `job_id8` 取 `job_id` 末 8 位；文件名**不含日期**（日期只进清单），避免同一 job 重导出时文件名漂移。
 
+**去方向专名**：`ticket-lora` 只是仓库代号（见 README 抬头），不代表方向；文件名与 Ollama 模型名**一律不含方向字样**（`ticket_extract` / `review_sentiment` 等都不出现在文件名里）。产物与演示材料一律用 `job_id`（产物）与 `exp_id`（实验记录）定位，方向由 `MANIFEST.json` / `run.yaml` 里的 profile 三元组（`profile_id`、`profile_version`、`definition_sha256`）反查——同一个 job 换方向不会改文件名，也不会让"文件名暗示的方向"与实际 profile 冲突。
+
+演示材料同一口径：讲稿、截图、报告页标题只写「`exp_id` + 方向名的一次实验」，不把工单当成默认方向。**演示清单（09 第 5 节 / 10 TC-30）必须至少包含一个非工单方向**（该 job 的 `profile_id ≠ ticket_extract`），用于证明方向可替换（对应 01 §2 场景 S2）。
+
 哈希与元数据记录方式：
 1. 每次落盘立即算 SHA256，写入 `artifact` 表（`kind` / `path` / `sha256` / `size_bytes`）与同目录 `MANIFEST.json`；
-2. `MANIFEST.json` 字段固定：`job_id`、`kind`、`file`、`sha256`、`size_bytes`、`base_model`、`recipe_id`、`dataset_sha256`、`git_commit`、`tool_versions`（LLaMA-Factory commit、llama.cpp 版本、Ollama 版本）、`created_at`；
+2. `MANIFEST.json` 字段固定：`job_id`、`kind`、`file`、`sha256`、`size_bytes`、`base_model`、`recipe_id`、`dataset_sha256`、`profile_id`、`profile_version`、`definition_sha256`、`git_commit`、`tool_versions`（LLaMA-Factory commit、llama.cpp 版本、Ollama 版本）、`created_at`；
 3. 发布与评测前都要比对哈希，不一致返回 `TL-5002` 并拒绝继续（T-10）；
 4. 校验命令：`certutil -hashfile artifacts/{job_id}/ticket-lora-1.5b-Q4_K_M-{job_id8}.gguf SHA256`，结果与 `MANIFEST.json` 逐字符比对（忽略大小写与空格）。
 

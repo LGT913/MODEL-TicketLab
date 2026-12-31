@@ -9,7 +9,7 @@ from backend.config import DATA_DIR
 from backend.db import connect
 from backend.scheduler import reclaim_expired
 from backend.storage import sha256_bytes
-from tests.conftest import API, make_payload, to_jsonl
+from tests.conftest import API, PROFILE, make_payload, to_jsonl
 
 RECIPE = "rc_base_qv"
 
@@ -20,7 +20,7 @@ def approved_dataset(client):
     resp = client.post(
         f"{API}/datasets",
         files={"file": ("lease.jsonl", to_jsonl(rows), "application/jsonl")},
-        data={"name": "租约测试"},
+        data={"name": "租约测试", **PROFILE},
     )
     dataset_id = resp.json()["dataset_id"]
     client.post(f"{API}/datasets/{dataset_id}/approve", json={"approved": True})
@@ -30,7 +30,7 @@ def approved_dataset(client):
 def create_job(client, dataset_id, key=None):
     return client.post(
         f"{API}/jobs",
-        json={"dataset_id": dataset_id, "recipe_id": RECIPE},
+        json={"profile_id": PROFILE["profile_id"], "dataset_id": dataset_id, "recipe_id": RECIPE},
         headers={"Idempotency-Key": key or uuid.uuid4().hex},
     )
 
@@ -114,7 +114,7 @@ def test_r02_same_key_different_body_conflicts(client, approved_dataset):
 
     conflict = client.post(
         f"{API}/jobs",
-        json={"dataset_id": approved_dataset, "recipe_id": "rc_alt"},
+        json={"profile_id": PROFILE["profile_id"], "dataset_id": approved_dataset, "recipe_id": "rc_alt"},
         headers={"Idempotency-Key": key},
     )
     assert conflict.status_code == 409
@@ -124,7 +124,7 @@ def test_r02_same_key_different_body_conflicts(client, approved_dataset):
     # 新键 + 不存在配方才做依赖校验，且错误码是 TL-4221（06 §1.2）
     fresh = client.post(
         f"{API}/jobs",
-        json={"dataset_id": approved_dataset, "recipe_id": "rc_not_exists"},
+        json={"profile_id": PROFILE["profile_id"], "dataset_id": approved_dataset, "recipe_id": "rc_not_exists"},
         headers={"Idempotency-Key": uuid.uuid4().hex},
     )
     assert fresh.status_code == 422
@@ -288,7 +288,7 @@ def test_create_job_requires_approved_dataset(client):
     resp = client.post(
         f"{API}/datasets",
         files={"file": ("pending.jsonl", to_jsonl(rows), "application/jsonl")},
-        data={"name": "待审批"},
+        data={"name": "待审批", **PROFILE},
     )
     dataset_id = resp.json()["dataset_id"]
     job = create_job(client, dataset_id)

@@ -8,8 +8,11 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from backend.api.datasets import router as datasets_router
+from backend.api.evals import router as evals_router
 from backend.api.jobs import internal as worker_router
 from backend.api.jobs import router as jobs_router
+from backend.api.preview import router as preview_router
+from backend.api.profiles import router as profiles_router
 from backend.db import init_db
 from backend.errors import ApiError, api_error_handler
 from backend.scheduler import reclaim_expired
@@ -22,6 +25,9 @@ def create_app() -> FastAPI:
     app.add_exception_handler(ApiError, api_error_handler)
     app.include_router(datasets_router, prefix="/api/v1")
     app.include_router(jobs_router, prefix="/api/v1")
+    app.include_router(evals_router, prefix="/api/v1")
+    app.include_router(profiles_router, prefix="/api/v1")
+    app.include_router(preview_router, prefix="/api/v1")
     app.include_router(worker_router)
     init_db().close()
     if FRONTEND_DIR.exists():
@@ -29,7 +35,9 @@ def create_app() -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok"}
+        from backend.profiles import PROFILE_IMPORT_ERRORS
+
+        return {"status": "ok", "profile_import_errors": PROFILE_IMPORT_ERRORS}
 
     @app.on_event("startup")
     def _start_reaper() -> None:

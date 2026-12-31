@@ -12,9 +12,10 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from backend.app import create_app  # noqa: E402
-from worker.schema import validate_payload  # noqa: E402
+from backend.profiles import validate_payload  # noqa: E402
 
 API = "/api/v1"
+PROFILE = {"profile_id": "ticket_extract", "profile_version": "1"}
 
 
 def make_payload(text: str, output: dict | None = None) -> dict:
@@ -32,11 +33,18 @@ def to_jsonl(rows: list[dict]) -> bytes:
     return ("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n").encode("utf-8")
 
 
-def upload(client: TestClient, rows: list[dict], filename: str = "tickets.jsonl", name: str = "测试集"):
+def upload(
+    client: TestClient,
+    rows: list[dict],
+    filename: str = "tickets.jsonl",
+    name: str = "测试集",
+    profile_id: str = PROFILE["profile_id"],
+    profile_version: str = PROFILE["profile_version"],
+):
     return client.post(
         f"{API}/datasets",
         files={"file": (filename, to_jsonl(rows), "application/jsonl")},
-        data={"name": name},
+        data={"name": name, "profile_id": profile_id, "profile_version": profile_version},
     )
 
 

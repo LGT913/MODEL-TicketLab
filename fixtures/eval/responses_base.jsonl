@@ -1,0 +1,200 @@
+{"sample_id": "s_0001", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000000137\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 420}
+{"sample_id": "s_0002", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000000274\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 431}
+{"sample_id": "s_0003", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000000411\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 442}
+{"sample_id": "s_0004", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000000548\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 453}
+{"sample_id": "s_0005", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000000685\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 464}
+{"sample_id": "s_0006", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000000822\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 475}
+{"sample_id": "s_0007", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000000959\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"咖啡机\"}", "latency_ms": 486}
+{"sample_id": "s_0008", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000001096\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"咖啡机\"}", "latency_ms": 497}
+{"sample_id": "s_0009", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000001233\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"咖啡机\"}", "latency_ms": 508}
+{"sample_id": "s_0010", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000001370\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"路由器\"}", "latency_ms": 519}
+{"sample_id": "s_0011", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000001507\", \"sentiment\": \"positive\", \"product_category\": \"路由器\"}", "latency_ms": 530}
+{"sample_id": "s_0012", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000001644\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"路由器\"}", "latency_ms": 541}
+{"sample_id": "s_0013", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000001781\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"游戏点卡\"}", "latency_ms": 552}
+{"sample_id": "s_0014", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000001918\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"游戏点卡\"}", "latency_ms": 563}
+{"sample_id": "s_0015", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000002055\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"游戏点卡\"}", "latency_ms": 574}
+{"sample_id": "s_0016", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000002192\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"相框\"}", "latency_ms": 585}
+{"sample_id": "s_0017", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000002329\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"相框\"}", "latency_ms": 596}
+{"sample_id": "s_0018", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000002466\", \"sentiment\": \"negative\", \"product_category\": \"相框\"}", "latency_ms": 607}
+{"sample_id": "s_0019", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000002603\", \"sentiment\": \"neutral\", \"product_category\": \"显示器支架\"}", "latency_ms": 618}
+{"sample_id": "s_0020", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000002740\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"显示器支架\"}", "latency_ms": 629}
+{"sample_id": "s_0021", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 640}
+{"sample_id": "s_0022", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000003014\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 651}
+{"sample_id": "s_0023", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000003151\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 662}
+{"sample_id": "s_0024", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000003288\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 673}
+{"sample_id": "s_0025", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000003425\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 684}
+{"sample_id": "s_0026", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 695}
+{"sample_id": "s_0027", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000003699\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 706}
+{"sample_id": "s_0028", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000003836\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"打印机\"}", "latency_ms": 717}
+{"sample_id": "s_0029", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000003973\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"打印机\"}", "latency_ms": 728}
+{"sample_id": "s_0030", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000004110\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"打印机\"}", "latency_ms": 739}
+{"sample_id": "s_0031", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000004247\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"课程\"}", "latency_ms": 750}
+{"sample_id": "s_0032", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000004384\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"课程\"}", "latency_ms": 761}
+{"sample_id": "s_0033", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 772}
+{"sample_id": "s_0034", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000004658\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"贴纸\"}", "latency_ms": 783}
+{"sample_id": "s_0035", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000004795\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"贴纸\"}", "latency_ms": 794}
+{"sample_id": "s_0036", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000004932\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"贴纸\"}", "latency_ms": 805}
+{"sample_id": "s_0037", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000005069\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"键盘\"}", "latency_ms": 816}
+{"sample_id": "s_0038", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000005206\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"键盘\"}", "latency_ms": 420}
+{"sample_id": "s_0039", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000005343\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"键盘\"}", "latency_ms": 431}
+{"sample_id": "s_0040", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000005480\", \"sentiment\": \"neutral\", \"product_category\": \"床单\"}", "latency_ms": 442}
+{"sample_id": "s_0041", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000005617\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"退款\"}", "latency_ms": 453}
+{"sample_id": "s_0042", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 464}
+{"sample_id": "s_0043", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000005891\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"电风扇\"}", "latency_ms": 475}
+{"sample_id": "s_0044", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000006028\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"其他\"}", "latency_ms": 486}
+{"sample_id": "s_0045", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000006165\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"电风扇\"}", "latency_ms": 497}
+{"sample_id": "s_0046", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000006302\", \"sentiment\": \"neutral\", \"product_category\": \"音箱\"}", "latency_ms": 508}
+{"sample_id": "s_0047", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 519}
+{"sample_id": "s_0048", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000006576\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"音箱\"}", "latency_ms": 530}
+{"sample_id": "s_0049", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000006713\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"会员卡\"}", "latency_ms": 541}
+{"sample_id": "s_0050", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000006850\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"会员卡\"}", "latency_ms": 552}
+{"sample_id": "s_0051", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000006987\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"会员卡\"}", "latency_ms": 563}
+{"sample_id": "s_0052", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000007124\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"其他\"}", "latency_ms": 574}
+{"sample_id": "s_0053", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000007261\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"礼品袋\"}", "latency_ms": 585}
+{"sample_id": "s_0054", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000007398\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"其他\"}", "latency_ms": 596}
+{"sample_id": "s_0055", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000007535\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"数据线\"}", "latency_ms": 607}
+{"sample_id": "s_0056", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000007672\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"数据线\"}", "latency_ms": 618}
+{"sample_id": "s_0057", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 629}
+{"sample_id": "s_0058", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000007946\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 640}
+{"sample_id": "s_0059", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000008083\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 651}
+{"sample_id": "s_0060", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000008220\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 662}
+{"sample_id": "s_0061", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000008357\", \"sentiment\": \"neutral\", \"product_category\": \"榨汁机\"}", "latency_ms": 673}
+{"sample_id": "s_0062", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000008494\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"榨汁机\"}", "latency_ms": 684}
+{"sample_id": "s_0063", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000008631\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"榨汁机\"}", "latency_ms": 695}
+{"sample_id": "s_0064", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000008768\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"硬盘\"}", "latency_ms": 706}
+{"sample_id": "s_0065", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000008905\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"发票\"}", "latency_ms": 717}
+{"sample_id": "s_0066", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000009042\", \"sentiment\": \"negative\", \"product_category\": \"硬盘\"}", "latency_ms": 728}
+{"sample_id": "s_0067", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000009179\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"加速器\"}", "latency_ms": 739}
+{"sample_id": "s_0068", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000009316\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"加速器\"}", "latency_ms": 750}
+{"sample_id": "s_0069", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000009453\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"加速器\"}", "latency_ms": 761}
+{"sample_id": "s_0070", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000009590\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"明信片\"}", "latency_ms": 772}
+{"sample_id": "s_0071", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000009727\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"明信片\"}", "latency_ms": 783}
+{"sample_id": "s_0072", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000009864\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"明信片\"}", "latency_ms": 794}
+{"sample_id": "s_0073", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000010001\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 805}
+{"sample_id": "s_0074", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000010138\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 816}
+{"sample_id": "s_0075", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000010275\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 420}
+{"sample_id": "s_0076", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000010412\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 431}
+{"sample_id": "s_0077", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000010549\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"退款\"}", "latency_ms": 442}
+{"sample_id": "s_0078", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000010686\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 453}
+{"sample_id": "s_0079", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000010823\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"咖啡机\"}", "latency_ms": 464}
+{"sample_id": "s_0080", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000010960\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"质量\"}", "latency_ms": 475}
+{"sample_id": "s_0081", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000011097\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"咖啡机\"}", "latency_ms": 486}
+{"sample_id": "s_0082", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000011234\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"路由器\"}", "latency_ms": 497}
+{"sample_id": "s_0083", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 508}
+{"sample_id": "s_0084", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000011508\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"路由器\"}", "latency_ms": 519}
+{"sample_id": "s_0085", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 530}
+{"sample_id": "s_0086", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000011782\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"其他\"}", "latency_ms": 541}
+{"sample_id": "s_0087", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000011919\", \"sentiment\": \"negative\", \"product_category\": \"游戏点卡\"}", "latency_ms": 552}
+{"sample_id": "s_0088", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000012056\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"相框\"}", "latency_ms": 563}
+{"sample_id": "s_0089", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000012193\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"相框\"}", "latency_ms": 574}
+{"sample_id": "s_0090", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000012330\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"其他\"}", "latency_ms": 585}
+{"sample_id": "s_0091", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000012467\", \"sentiment\": \"neutral\", \"product_category\": \"显示器支架\"}", "latency_ms": 596}
+{"sample_id": "s_0092", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000012604\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"显示器支架\"}", "latency_ms": 607}
+{"sample_id": "s_0093", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000012741\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"显示器支架\"}", "latency_ms": 618}
+{"sample_id": "s_0094", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000012878\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 629}
+{"sample_id": "s_0095", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 640}
+{"sample_id": "s_0096", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000013152\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 651}
+{"sample_id": "s_0097", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000013289\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 662}
+{"sample_id": "s_0098", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000013426\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 673}
+{"sample_id": "s_0099", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000013563\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 684}
+{"sample_id": "s_0100", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000013700\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"打印机\"}", "latency_ms": 695}
+{"sample_id": "s_0101", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000013837\", \"sentiment\": \"positive\", \"product_category\": \"打印机\"}", "latency_ms": 706}
+{"sample_id": "s_0102", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000013974\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"打印机\"}", "latency_ms": 717}
+{"sample_id": "s_0103", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000014111\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"课程\"}", "latency_ms": 728}
+{"sample_id": "s_0104", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000014248\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"账号\"}", "latency_ms": 739}
+{"sample_id": "s_0105", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000014385\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"课程\"}", "latency_ms": 750}
+{"sample_id": "s_0106", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000014522\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"贴纸\"}", "latency_ms": 761}
+{"sample_id": "s_0107", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000014659\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"贴纸\"}", "latency_ms": 772}
+{"sample_id": "s_0108", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 783}
+{"sample_id": "s_0109", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000014933\", \"sentiment\": \"neutral\", \"product_category\": \"键盘\"}", "latency_ms": 794}
+{"sample_id": "s_0110", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000015070\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"键盘\"}", "latency_ms": 805}
+{"sample_id": "s_0111", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000015207\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"物流\"}", "latency_ms": 816}
+{"sample_id": "s_0112", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 420}
+{"sample_id": "s_0113", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000015481\", \"sentiment\": \"positive\", \"product_category\": \"床单\"}", "latency_ms": 431}
+{"sample_id": "s_0114", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000015618\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"床单\"}", "latency_ms": 442}
+{"sample_id": "s_0115", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000015755\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"电风扇\"}", "latency_ms": 453}
+{"sample_id": "s_0116", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000015892\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"电风扇\"}", "latency_ms": 464}
+{"sample_id": "s_0117", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000016029\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"电风扇\"}", "latency_ms": 475}
+{"sample_id": "s_0118", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000016166\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"音箱\"}", "latency_ms": 486}
+{"sample_id": "s_0119", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000016303\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"发票\"}", "latency_ms": 497}
+{"sample_id": "s_0120", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000016440\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"音箱\"}", "latency_ms": 508}
+{"sample_id": "s_0121", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000016577\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"会员卡\"}", "latency_ms": 519}
+{"sample_id": "s_0122", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 530}
+{"sample_id": "s_0123", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000016851\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"账号\"}", "latency_ms": 541}
+{"sample_id": "s_0124", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000016988\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"会员卡\"}", "latency_ms": 552}
+{"sample_id": "s_0125", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000017125\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"礼品袋\"}", "latency_ms": 563}
+{"sample_id": "s_0126", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000017262\", \"sentiment\": \"negative\", \"product_category\": \"礼品袋\"}", "latency_ms": 574}
+{"sample_id": "s_0127", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000017399\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"礼品袋\"}", "latency_ms": 585}
+{"sample_id": "s_0128", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000017536\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"礼品袋\"}", "latency_ms": 596}
+{"sample_id": "s_0129", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 607}
+{"sample_id": "s_0130", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000017810\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"数据线\"}", "latency_ms": 618}
+{"sample_id": "s_0131", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000017947\", \"sentiment\": \"positive\", \"product_category\": \"数据线\"}", "latency_ms": 629}
+{"sample_id": "s_0132", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000018084\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"物流\"}", "latency_ms": 640}
+{"sample_id": "s_0133", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000018221\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 651}
+{"sample_id": "s_0134", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000018358\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 662}
+{"sample_id": "s_0135", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000018495\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 673}
+{"sample_id": "s_0136", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000018632\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"背包\"}", "latency_ms": 684}
+{"sample_id": "s_0137", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 695}
+{"sample_id": "s_0138", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000018906\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"榨汁机\"}", "latency_ms": 706}
+{"sample_id": "s_0139", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000019043\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"质量\"}", "latency_ms": 717}
+{"sample_id": "s_0140", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000019180\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"榨汁机\"}", "latency_ms": 728}
+{"sample_id": "s_0141", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000019317\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"硬盘\"}", "latency_ms": 739}
+{"sample_id": "s_0142", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000019454\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"硬盘\"}", "latency_ms": 750}
+{"sample_id": "s_0143", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 761}
+{"sample_id": "s_0144", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000019728\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"硬盘\"}", "latency_ms": 772}
+{"sample_id": "s_0145", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000019865\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"加速器\"}", "latency_ms": 783}
+{"sample_id": "s_0146", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000020002\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"加速器\"}", "latency_ms": 794}
+{"sample_id": "s_0147", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000020139\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"加速器\"}", "latency_ms": 805}
+{"sample_id": "s_0148", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000020276\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"账号\"}", "latency_ms": 816}
+{"sample_id": "s_0149", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000020413\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"明信片\"}", "latency_ms": 420}
+{"sample_id": "s_0150", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000020550\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"明信片\"}", "latency_ms": 431}
+{"sample_id": "s_0151", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000020687\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"其他\"}", "latency_ms": 442}
+{"sample_id": "s_0152", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000020824\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"明信片\"}", "latency_ms": 453}
+{"sample_id": "s_0153", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000020961\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"物流\"}", "latency_ms": 464}
+{"sample_id": "s_0154", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 475}
+{"sample_id": "s_0155", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000021235\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"蓝牙耳机\"}", "latency_ms": 486}
+{"sample_id": "s_0156", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000021372\", \"sentiment\": \"negative\", \"product_category\": \"蓝牙耳机\"}", "latency_ms": 497}
+{"sample_id": "s_0157", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000021509\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 508}
+{"sample_id": "s_0158", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000021646\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 519}
+{"sample_id": "s_0159", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000021783\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"运动鞋\"}", "latency_ms": 530}
+{"sample_id": "s_0160", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000021920\", \"sentiment\": \"neutral\", \"product_category\": \"运动鞋\"}", "latency_ms": 541}
+{"sample_id": "s_0161", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000022057\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"质量\"}", "latency_ms": 552}
+{"sample_id": "s_0162", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000022194\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"咖啡机\"}", "latency_ms": 563}
+{"sample_id": "s_0163", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000022331\", \"sentiment\": \"neutral\", \"product_category\": \"咖啡机\"}", "latency_ms": 574}
+{"sample_id": "s_0164", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000022468\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"咖啡机\"}", "latency_ms": 585}
+{"sample_id": "s_0165", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000022605\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"路由器\"}", "latency_ms": 596}
+{"sample_id": "s_0166", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000022742\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"路由器\"}", "latency_ms": 607}
+{"sample_id": "s_0167", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000022879\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"路由器\"}", "latency_ms": 618}
+{"sample_id": "s_0168", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000023016\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"路由器\"}", "latency_ms": 629}
+{"sample_id": "s_0169", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000023153\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"游戏点卡\"}", "latency_ms": 640}
+{"sample_id": "s_0170", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000023290\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"游戏点卡\"}", "latency_ms": 651}
+{"sample_id": "s_0171", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000023427\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"游戏点卡\"}", "latency_ms": 662}
+{"sample_id": "s_0172", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000023564\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"账号\"}", "latency_ms": 673}
+{"sample_id": "s_0173", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000023701\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"相框\"}", "latency_ms": 684}
+{"sample_id": "s_0174", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000023838\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"相框\"}", "latency_ms": 695}
+{"sample_id": "s_0175", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000023975\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"其他\"}", "latency_ms": 706}
+{"sample_id": "s_0176", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000024112\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"相框\"}", "latency_ms": 717}
+{"sample_id": "s_0177", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 728}
+{"sample_id": "s_0178", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000024386\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"显示器支架\"}", "latency_ms": 739}
+{"sample_id": "s_0179", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000024523\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"显示器支架\"}", "latency_ms": 750}
+{"sample_id": "s_0180", "raw": "{\"issue_type\": \"物流\", \"order_id\": \"SF1000024660\", \"sentiment\": \"negative\", \"product_category\": \"显示器支架\"}", "latency_ms": 761}
+{"sample_id": "s_0181", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000024797\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 772}
+{"sample_id": "s_0182", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000024934\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 783}
+{"sample_id": "s_0183", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000025071\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 794}
+{"sample_id": "s_0184", "raw": "{\"issue_type\": \"退款\", \"order_id\": \"SF1000025208\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"电饭煲\"}", "latency_ms": 805}
+{"sample_id": "s_0185", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000025345\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 816}
+{"sample_id": "s_0186", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000025482\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"电动牙刷\"}", "latency_ms": 420}
+{"sample_id": "s_0187", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 431}
+{"sample_id": "s_0188", "raw": "{\"issue_type\": \"质量\", \"order_id\": \"SF1000025756\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"电动牙刷\"}", "latency_ms": 442}
+{"sample_id": "s_0189", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000025893\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"打印机\"}", "latency_ms": 453}
+{"sample_id": "s_0190", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000026030\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"打印机\"}", "latency_ms": 464}
+{"sample_id": "s_0191", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000026167\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"打印机\"}", "latency_ms": 475}
+{"sample_id": "s_0192", "raw": "{\"issue_type\": \"发票\", \"order_id\": \"SF1000026304\", \"sentiment\": \"negative\", \"refund_request\": true, \"product_category\": \"打印机\"}", "latency_ms": 486}
+{"sample_id": "s_0193", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000026441\", \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"课程\"}", "latency_ms": 497}
+{"sample_id": "s_0194", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000026578\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"课程\"}", "latency_ms": 508}
+{"sample_id": "s_0195", "raw": "抱歉，我无法确定该工单的关键信息。", "latency_ms": 519}
+{"sample_id": "s_0196", "raw": "{\"issue_type\": \"账号\", \"order_id\": \"SF1000026852\", \"sentiment\": \"neutral\", \"refund_request\": true, \"product_category\": \"课程\"}", "latency_ms": 530}
+{"sample_id": "s_0197", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000026989\", \"sentiment\": \"positive\", \"refund_request\": false, \"product_category\": \"贴纸\"}", "latency_ms": 541}
+{"sample_id": "s_0198", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000027126\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"贴纸\"}", "latency_ms": 552}
+{"sample_id": "s_0199", "raw": "{\"issue_type\": \"其他\", \"order_id\": \"SF1000027263\", \"sentiment\": \"neutral\", \"product_category\": \"贴纸\"}", "latency_ms": 563}
+{"sample_id": "s_0200", "raw": "{\"issue_type\": \"售后\", \"order_id\": \"SF1000027400\", \"sentiment\": \"positive\", \"refund_request\": true, \"product_category\": \"贴纸\"}", "latency_ms": 574}

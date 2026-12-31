@@ -1,8 +1,10 @@
 # 06 API 接口文档
 
-> 文档版本：v0.2　｜　日期：2026-12-31　｜　实现：FastAPI（自动生成 OpenAPI，`/docs` 可交互调试）
+> 文档版本：v0.4　｜　日期：2026-12-31　｜　实现：FastAPI（自动生成 OpenAPI，`/docs` 可交互调试）
 > 契约地位：本文件与代码中的 pydantic 模型**必须一致**；不一致以本文件为准，改代码补齐。
 > v0.2 变更：§1 补幂等作用域与乐观并发；§3.4 补幂等语义表（含并发同键）；§3.7 改为取消矩阵与重试规则；§4.1~4.4 补 fencing 校验顺序与拒绝语义。
+> v0.3 变更（2026-12-31）：新增 §3.14 profile 管理 4 个接口（列表/草案/确认/停用）与 §1.2 `TL-4093`；`POST /jobs` 入参新增必填 `profile_id`、返回体加 `profile_id`；幂等体指纹改为 `sha256(profile_id + profile_version + dataset_id + recipe_id)`。
+> v0.4 变更（2026-12-31，M11 评审整改）：§3.12 发布改为只读手工路径；§3.8/§3.5 产物字段形状统一（`meta`、软删除过滤）并补 `/jobs/{id}/release`；§3.13 补严格入参、peft 白名单与 `local_files_only`、推理前配置校验、定义哈希重算复核、`diff.comparable`、严格 JSON、单路端到端 60 秒截止与 `INTERNAL_ERROR`。
 
 ---
 
@@ -10,10 +12,10 @@
 
 | 项 | 约定 |
 |---|---|
-| 基础路径 | `http://127.0.0.1:8000/api/v1`（内部接口为 `/internal`，不带 v1） |
+| 基础路径 | `http://127.0.0.1:8021/api/v1`（内部接口为 `/internal`，不带 v1） |
 | 编码 | 请求/响应 `application/json; charset=utf-8`；上传为 `multipart/form-data` |
 | 鉴权 | 前端接口：本地 `X-Local-Token`（与后端 `.env` 一致）；内部接口：`X-Worker-Token` |
-| 幂等 | 创建训练任务必须带 `Idempotency-Key`（UUID4）；**作用域全局唯一、永久有效**；体指纹 = `sha256(dataset_id + recipe_id)`；同键同指纹返回原任务，同键异指纹 `TL-4002`；换数据或换配方必须换键（详见 3.4 与 [05 §1.3](./05-详细设计.md)） |
+| 幂等 | 创建训练任务必须带 `Idempotency-Key`（UUID4）；**作用域全局唯一、永久有效**；体指纹 = `sha256(profile_id + profile_version + dataset_id + recipe_id)`；同键同指纹返回原任务，同键异指纹 `TL-4002`；换数据、换配方或换方向必须换键（详见 3.4 与 [05 §1.3](./05-详细设计.md)） |
 | 乐观并发 | 涉及状态变更的写接口可带 `If-Match: <state>`，与服务端当前状态不符时返回 `TL-4091` 并附 `detail.current_state` |
 | 时间 | 全部 ISO8601 UTC，如 `2026-12-31T02:00:00Z` |
 | 分页 | `page`（从 1 开始）、`page_size`（默认 20，上限 100），响应含 `total` |
@@ -38,8 +40,9 @@
 | `TL-4001` | 400 | 参数/文件校验失败 | 非 JSONL、超 50 MB、超 5000 行、字段缺失 |
 | `TL-4002` | 409 | 幂等键冲突（同键不同 body） | 重复提交但改了配方 |
 | `TL-4041` | 404 | 资源不存在 | `job_id`、`dataset_id`、`eval_run_id` 不存在 |
-| `TL-4091` | 409 | 非法状态迁移 | 对 `COMPLETED` 任务点取消、旧 worker 提交 |
+| `TL-4091` | 409 | 非法状态迁移 | 对 `COMPLETED` 任务点取消、旧 worker 提交；profile 非法迁移（如对 `DISABLED` 执行 `confirm`、在有在途 job 时 `disable`） |
 | `TL-4092` | 409 | 数据集未审批 | 未批准就创建任务 |
+| `TL-4093` | 409 | profile 状态不允许该操作 | 用未确认草案（`PROFILE_DRAFT`）建任务、用已停用（`DISABLED`）的 profile 上传数据集或建任务、在有在途 job 时停用 profile；`detail.status` 或 `detail.reason` 给出原因（上传允许 `PROFILE_DRAFT`，见 §3.1） |
 | `TL-4221` | 422 | 配方不可用 | `is_active=0` 或配方不存在 |
 | `TL-5001` | 500 | 训练执行异常 | 子进程非 0 退出、日志缺失 |
 | `TL-5002` | 500 | 产物缺失 | 评测时找不到适配器 |
@@ -69,14 +72,17 @@
 | 15 | POST | `/jobs/{job_id}/eval` | 发起评测 | FR-07 |
 | 16 | GET | `/evals/{eval_run_id}` | 评测汇总 | FR-08 |
 | 17 | GET | `/evals/{eval_run_id}/items` | 逐题结果 | FR-08 |
-| 18 | POST | `/jobs/{job_id}/release` | 发起发布（可选） | FR-11 |
-| 19 | GET | `/jobs/{job_id}/release` | 发布状态 | FR-11 |
-| 20 | POST | `/preview/compare` | 双路预览 | FR-09 |
-| 21 | POST | `/internal/worker/claim` | worker 领取任务 | FR-06 |
-| 22 | POST | `/internal/worker/{job_id}/heartbeat` | 心跳续租 | FR-12 |
-| 23 | POST | `/internal/worker/{job_id}/result` | 提交产物 | FR-06 |
-| 24 | POST | `/internal/worker/{job_id}/fail` | 上报失败 | FR-06 |
-| 25 | POST | `/internal/worker/{job_id}/cancel-confirm` | worker 确认子进程已退出 | FR-05 |
+| 18 | GET | `/jobs/{job_id}/release` | 发布状态（手工路径，只读） | FR-11 |
+| 19 | POST | `/preview/compare` | 双路预览 | FR-09 |
+| 20 | POST | `/internal/worker/claim` | worker 领取任务 | FR-06 |
+| 21 | POST | `/internal/worker/{job_id}/heartbeat` | 心跳续租 | FR-12 |
+| 22 | POST | `/internal/worker/{job_id}/result` | 提交产物 | FR-06 |
+| 23 | POST | `/internal/worker/{job_id}/fail` | 上报失败 | FR-06 |
+| 24 | POST | `/internal/worker/{job_id}/cancel-confirm` | worker 确认子进程已退出 | FR-05 |
+| 25 | GET | `/profiles` | profile 列表（含 `example` 标记） | FR-13 |
+| 26 | POST | `/profiles/draft` | 由自然语言描述生成 profile 草案 + 校验结果 | FR-13 |
+| 27 | POST | `/profiles/{profile_id}/confirm` | 确认草案并启用（`PROFILE_DRAFT → ACTIVE`） | FR-14 |
+| 28 | POST | `/profiles/{profile_id}/disable` | 停用 profile（`ACTIVE → DISABLED`） | FR-14 |
 
 ---
 
@@ -84,23 +90,27 @@
 
 ### 3.1 上传数据集 `POST /datasets`
 
-- 请求：`multipart/form-data`，字段 `file`（必填，`.jsonl`，≤ 50 MB）、`name`（可选，≤ 64 字符）。
+- 请求：`multipart/form-data`，字段 `file`（必填，`.jsonl`，≤ 50 MB）、`name`（可选，≤ 64 字符）、`profile_id`（必填）、`profile_version`（必填，十进制整数）。
 - 响应 `201`：
 
 ```json
 {
   "dataset_id": "ds_20261231_01",
+  "profile_id": "ticket_extract",
+  "profile_version": 1,
   "name": "ticket_batch_01",
   "row_count": 812,
   "sha256": "9f2c...a1",
-  "duplicated": false,
-  "state": "VALIDATING",
+  "duplicate": false,
+  "state": "AWAITING_APPROVAL",
+  "report": {"dup_rate": 0.031, "schema_error_count": 0, "field_dist": {"issue_type": {"退款": 210}}},
   "created_at": "2026-12-31T02:10:00Z"
 }
 ```
 
-- 错误：`TL-4001`（格式/大小/行数）。同哈希已存在时 `duplicated=true` 且返回原 `dataset_id`，不再重复落盘。
-- 状态变化：无任务创建；`dataset.state` = `VALIDATING`。
+- 错误：`TL-4001`（格式/大小/行数、缺 `profile_id`/`profile_version`、版本不存在）、`TL-4093`（该版本 `DISABLED`，`detail.status=DISABLED`）。**`PROFILE_DRAFT` 允许上传**：FR-14 要求确认前必须有按该版本质检并获批的数据集；草案版本的数据集只能取证，不能建任务。
+- 重复：同哈希 + 同 `(profile_id, profile_version)` 已存在时 HTTP `200`、`duplicate=true` 并返回原 `dataset_id`（附最新质检报告）；同哈希绑定不同 profile 版本则各自成数据集。
+- 状态变化：无任务创建；`dataset.state` 落库初始为 `VALIDATING`，同步质检后为 `AWAITING_APPROVAL` 或 `REJECTED`。
 
 ### 3.2 质检报告 `GET /datasets/{dataset_id}/report`
 
@@ -136,7 +146,7 @@
 ### 3.4 创建训练任务 `POST /jobs`
 
 - 请求头：`Idempotency-Key: <uuid4>`（必填）
-- 请求体：`{"dataset_id": "ds_20261231_01", "recipe_id": "rc_base_qv"}`
+- 请求体：`{"profile_id": "ticket_extract", "dataset_id": "ds_20261231_01", "recipe_id": "rc_base_qv"}`（`profile_id` 必填，且对应 profile 必须为 `ACTIVE`）
 - 响应 `201`（首次）/ `200`（幂等命中）：
 
 ```json
@@ -144,6 +154,8 @@
   "job_id": "job_20261231_01",
   "state": "QUEUED",
   "attempt": 0,
+  "profile_id": "ticket_extract",
+  "profile_version": 1,
   "recipe_id": "rc_base_qv",
   "dataset_id": "ds_20261231_01",
   "release_state": "NOT_REQUESTED",
@@ -151,7 +163,7 @@
 }
 ```
 
-- 错误：`TL-4002`、`TL-4092`、`TL-4221`、`TL-5031`（无 worker 在线时也允许创建，仅提示排队）。
+- 错误：`TL-4002`、`TL-4092`、`TL-4221`、`TL-4093`（profile 非 `ACTIVE`，`detail.status` 给出 `PROFILE_DRAFT`/`DISABLED`）、`TL-5031`（无 worker 在线时也允许创建，仅提示排队）。
 - 状态变化：无 → `QUEUED`；`job_event` 记一条 `CREATED`。
 
 幂等语义（服务端必须逐条实现）：
@@ -164,6 +176,7 @@
 | 同键并发（两请求同时到达） | 一个 `201`、一个 `200` | 两者 `job_id` 相同 | 仅一次 |
 | 原任务已终态（如 `COMPLETED`）后再提交同键 | `200` | 返回已完成任务，**不重训** | 否 |
 | 想用新数据重跑 | — | 必须换新键，服务端不提供"改键复用" | — |
+| 想换方向重跑（`profile_id`/`profile_version` 变化） | — | 同样必须换新键；指纹含 profile，复用旧键会被判成"同键异指纹"并返回 `TL-4002` | — |
 
 并发实现约束：插入冲突（`IntegrityError`）时不得返回 5xx，必须回读已存在记录并返回 `200`（对应 [05 §1.7](./05-详细设计.md) R-01）。
 
@@ -186,6 +199,8 @@
   "updated_at": "2026-12-31T02:26:00Z"
 }
 ```
+
+- 详情额外内嵌 `events` 与 `artifacts`；`artifacts` 与 §3.8 同形状（`kind/path/sha256/size_bytes/meta/created_at`），并同样过滤软删除行（`is_deleted=1` 不出现）。
 
 ### 3.6 事件流 `GET /jobs/{job_id}/events`
 
@@ -248,39 +263,133 @@
     "macro_f1_a": 0.63, "macro_f1_b": 0.69
   },
   "conclusion": "INCONCLUSIVE",
+  "conclusion_reason": "置信区间跨零（[-0.008, 0.141]），未观测到显著差异",
+  "error_counts": {"a": {"INVALID_JSON": 5, "MISSING_FIELD": 2, "ENUM_OUT": 1, "VALUE_SHIFT": 3, "TIMEOUT": 0},
+                   "b": {"INVALID_JSON": 1, "MISSING_FIELD": 1, "ENUM_OUT": 1, "VALUE_SHIFT": 2, "TIMEOUT": 0}},
+  "test_frozen_sha256": "9a0c…",
+  "invalidated": false,
   "baseline_model": "Qwen/Qwen2.5-1.5B-Instruct",
   "candidate_model": "job_20261231_01/adapter",
+  "exp_id": "exp_pipeline_01",
+  "backend": "peft",
+  "formal": true,
   "created_at": "2026-12-31T02:40:00Z"
 }
 ```
 
-- `conclusion` 取值：`IMPROVED`（区间下界 > 0）/ `REGRESSED`（上界 < 0）/ `INCONCLUSIVE`（跨零）。**页面必须展示 `conclusion`，不允许只显示差值。**
+- `conclusion` 取值：`IMPROVED`（区间下界 > 0）/ `REGRESSED`（上界 < 0）/ `INCONCLUSIVE`（跨零）。判定用**入库精度**（4 位小数）后的 `ci_low/ci_high`，避免页面显示 `0.0000` 却判 `IMPROVED`。**页面必须展示 `conclusion`，不允许只显示差值。**
+- `job_id` 可为 `null`：CLI 回放验证（`type: replay`）不绑定训练任务。
+- `backend`：`peft`（真实推理）或 `replay`（链路回放）。`formal=false` 表示回放/自检，**不得作为实验结论引用**（12 §5.3），页面必须显式标注。
+- `invalidated=true` 表示该记录已作废（泄漏处置或 `--force` 重评），结论不得引用。
+- 列表：`GET /evals?limit=20` 只返回 `formal=1 且 invalidated=0` 的正式评测（`eval_run_id/exp_id/split/n_samples/em_delta/conclusion/backend/created_at`）；本机只有回放时用 `GET /evals?limit=20&include_replay=true` 查看。
 
 ### 3.11 逐题结果 `GET /evals/{eval_run_id}/items`
 
-- 参数：`only_mismatch`（bool）、`error_tag`（`INVALID_JSON|MISSING_FIELD|ENUM_OUT|VALUE_SHIFT`）、`page`、`page_size`。
-- 响应：`{"items":[{"sample_id":"s_017","input":"...","gold":{...},"pred_a":null,"pred_b":{...},"correct_a":false,"correct_b":true,"error_tag_a":"INVALID_JSON","latency_a_ms":812,"latency_b_ms":845}],"total":120}`
+- 参数：`only_mismatch`（bool）、`error_tag`（`INVALID_JSON|MISSING_FIELD|ENUM_OUT|VALUE_SHIFT|TIMEOUT`）、`page`、`page_size`。
+- 响应：`{"items":[{"sample_id":"s_017","input":"...","gold":{...},"pred_a":null,"pred_b":{...},"correct_a":false,"correct_b":true,"error_tag_a":"INVALID_JSON","error_tag_b":null,"latency_a_ms":812,"latency_b_ms":845}],"total":120,"page":1,"page_size":20,"mismatch_count":56,"mismatch_by_tag":{"INVALID_JSON":15,"MISSING_FIELD":15,"ENUM_OUT":13,"VALUE_SHIFT":13,"TIMEOUT":0}}`
+- `mismatch_by_tag` 按**失败侧**标签分组，四类 + `TIMEOUT` 的计数之和恒等于 `mismatch_count`（TC-23）；`error_tag` 与 `only_mismatch` 同时使用时只保留失败侧命中该标签的样本。P5 默认展示四类按钮，`TIMEOUT` 仅在计数 > 0 时出现。
 
-### 3.12 发布 `POST /jobs/{job_id}/release`
+### 3.12 发布状态 `GET /jobs/{job_id}/release`（手工路径）
 
-- 请求：`{"target": "GGUF_Q4_K_M", "ollama_model": "ticket-lora"}`
-- 响应 `202`：`{"release_state": "EXPORTING"}`
-- 失败不回滚任务：`GET /jobs/{job_id}/release` → `{"release_state":"PUBLISH_FAILED","error_code":"GGUF_VERSION_MISMATCH","error_message":"..."}`
+> 排期裁减（[09 §6](../09-开发计划与排期.md) 第 1 条）：合并 / GGUF / 量化 / `ollama create` 由人工搬运完成，**不提供一键部署接口**，因此没有 `POST /jobs/{job_id}/release`。
+
+- 响应 `200`：
+
+```json
+{"job_id": "job_20261231_01", "release_state": "NOT_REQUESTED", "manual": true,
+ "artifacts": [{"kind": "GGUF", "path": "artifacts/job_20261231_01/gguf/qwen-q4_k_m.gguf", "sha256": "ef56...", "size_bytes": 1120000000}]}
+```
+
+- `release_state` 取值 `NOT_REQUESTED`（默认）/ `EXPORTING` / `PUBLISHED` / `PUBLISH_FAILED`，由人工搬运后登记；失败不影响任务主体 `COMPLETED`（FR-11 第 1 条）。
 - 关联风险：RISK-01（见 05 附录 A）。
 
 ### 3.13 双路预览 `POST /preview/compare`
 
-- 请求：`{"input_text": "客户说订单还没收到，要求退款", "baseline": {"type":"ollama|peft","model":"qwen2.5-1.5b-base"}, "candidate": {"type":"ollama|peft","model":"ticket-lora"}}`
+- 请求：`{"input_text": "客户说订单还没收到，要求退款", "job_id": "job_20261231_01", "baseline": {"type":"ollama","model":"qwen2.5-1.5b-base"}, "candidate": {"type":"peft","model":"Qwen/Qwen2.5-1.5B-Instruct","adapter":"artifacts/job_20261231_01/adapter"}}`
+- 方向快照：优先用 `job_id` 对应任务**冻结的 profile**（05 §1.2 第 172 行）；无 `job_id` 时必须给 `profile_id` + `profile_version`，否则 `TL-4001`。旧库任务无 `definition_sha256` → `TL-4093`（`reason=PROFILE_UNVERIFIABLE`）。
+- 定义校验：服务端把库内 `definition_json` 重新算 `sha256(canonical_json)`，与登记值、任务快照逐一对齐；任何一环不一致即 `TL-4093`（`PROFILE_UNVERIFIABLE` / `PROFILE_SNAPSHOT_MISMATCH`）。回显的三元组来自**校验通过**的那份定义。
+- `candidate.adapter` 仅 `type=peft` 需要，路径必须在 `data/` 下且越界即 `TL-4001`；`type=peft` 的 `model` 只能是 `data/` 下**已存在**的本地模型目录，或服务端登记的基座 id（`TICKETLAB_PEFT_MODELS`，默认 `Qwen/Qwen2.5-1.5B-Instruct`），加载一律 `local_files_only=True`，不做隐式联网。其余取值 `TL-4001`。
+- 两路配置（`type`/`model`/`adapter`）在**推理前一次性校验**，避免先跑完一路才发现另一路非法。
 - 响应 `200`：
 
 ```json
 {"baseline": {"raw": "{...}", "parsed": {...}, "schema_ok": true, "latency_ms": 640, "error": null},
  "candidate": {"raw": "{...}", "parsed": {...}, "schema_ok": true, "latency_ms": 655, "error": null},
- "diff": {"changed_fields": ["refund_request"]}}
+ "diff": {"changed_fields": ["refund_request"], "comparable": true},
+ "profile": {"profile_id": "ticket_extract", "version": 1, "definition_sha256": "ab12..."}}
 ```
 
+- `schema_ok` 由该方向字段声明判定（VR-03/04/05）；`error` 取值：`TIMEOUT` / `INVALID_JSON` / `NOT_OBJECT` / `EMPTY_OUTPUT` / `OLLAMA_HTTP_<code>` / `OLLAMA_UNAVAILABLE: ...` / `PEFT_UNAVAILABLE: ...` / `PEFT_FAILED: ...` / `INTERNAL_ERROR: ...`（单侧实现异常的兜底，异常不外溢为 500）。
+- 解析一律**严格 JSON**（拒 `NaN`/`Infinity`）；`parsed` 只放 JSON 对象。
+- `diff` 比对按「键是否存在 + JSON 类型 + 值」：缺字段与显式 `null` 不同，`true` 与 `1` 不同；任一侧不可解析时 `changed_fields=null`、`comparable=false`，页面显示"无法比较"而不是"无差异"。
 - 单路失败时该侧 `error` 非空、`parsed=null`，另一侧照常返回（HTTP 仍为 200）。
-- 错误：`TL-5041`（两路都超时）、`TL-4001`（`input_text` 超 2000 字符）。
+- 超时口径：**每路一个端到端 60 秒截止时间**（含模型加载与生成，不只是 socket 读写）；单侧超时只影响该侧，两路都超时才 `TL-5041`。
+- 错误：`TL-5041`（两路都超时）、`TL-4001`（`input_text` 非字符串/为空/原始长度超 2000 字符、`type` 非 `ollama|peft`、peft 模型或适配器路径非法、缺方向快照）、`TL-4041`（`job_id` 不存在）、`TL-4093`（任务无 profile 快照或定义与登记哈希不一致）。
+
+### 3.14 profile 管理（方向）
+
+#### 3.14.1 列表 `GET /profiles`
+
+- 参数：`status`（可选，`PROFILE_DRAFT|ACTIVE|DISABLED`，默认 `ACTIVE`）、`include_example`（bool，默认 `true`）。
+- 响应 `200`：
+
+```json
+{"items": [
+  {"profile_id": "ticket_extract", "version": 1, "status": "ACTIVE", "example": true,
+   "source": "builtin", "field_count": 5, "definition_sha256": "7c1a...", "created_at": "2026-12-31T01:00:00Z",
+   "activated_at": "2026-12-31T01:00:00Z",
+   "fields": [{"name": "issue_type", "type": "enum", "values": ["退款","物流"], "required": true, "nullable": false}]}
+], "total": 1}
+```
+
+- `example=true` 表示内置示例方向（当前仅 `ticket_extract`），前端必须显示「示例」标记，避免把示例当唯一方向。
+
+#### 3.14.2 生成草案 `POST /profiles/draft`
+
+- 请求：`{"description": "把商品评论分成好评/差评，并抽出提到的品类", "base_profile_id": null}`
+  - `description`：必填，1~500 字符；
+  - `base_profile_id`：可选，基于已有 profile 修改时填写（草案 `source=agent`，原 profile 不变）。
+- 响应 `201`：
+
+```json
+{
+  "profile_id": "review_sentiment",
+  "version": 1,
+  "status": "PROFILE_DRAFT",
+  "source": "agent",
+  "valid": false,
+  "definition": {
+    "output": {"extra_fields": "reject", "fields": [
+      {"name": "sentiment", "type": "enum", "values": ["positive", "negative"], "required": true, "nullable": false},
+      {"name": "category", "type": "string", "max_length": 16, "required": false, "nullable": true}
+    ]},
+    "mask": [{"field": "category", "rule": "trim"}],
+    "prompt": {"system": "你是商品评论信息抽取助手", "max_new_tokens": 256},
+    "default_recipe_id": "rc_base_qv"
+  },
+  "errors": [
+    {"field": "output.fields[0].values", "reason": "枚举为空或存在重复值"},
+    {"field": "output.fields", "reason": "至少需要一个 required=true 的字段"}
+  ]
+}
+```
+
+- **校验失败时 `valid=false`，返回体必须含逐字段错误列表 `errors`（字段路径 + 原因），草案仍以 `PROFILE_DRAFT` 落库**，但不可 `confirm`、不可被 job 引用。
+- 错误：`TL-4001`（描述为空/超长）、`TL-5031`（Agent 不可用，此时前端只允许选内置 profile）。
+
+#### 3.14.3 确认启用 `POST /profiles/{profile_id}/confirm`
+
+- 请求：`{"confirmed": true, "note": ""}`（`confirmed` 必须为 `true`，否则 `TL-4001`）
+- 响应 `200`：`{"profile_id": "review_sentiment", "version": 1, "status": "ACTIVE", "activated_at": "2026-12-31T02:00:00Z"}`
+- 规则：仅 `PROFILE_DRAFT` 且 `valid=true` 的草案可确认；已 `ACTIVE` 时幂等返回 `200`；`DISABLED` → `TL-4093`；校验未通过 → `TL-4001` + 逐字段错误。
+- 状态变化：`PROFILE_DRAFT → ACTIVE`（见 [05 §1.8](./05-详细设计.md)）。
+
+#### 3.14.4 停用 `POST /profiles/{profile_id}/disable`
+
+- 请求：`{"reason": "方向被更好的 profile 取代"}`（`reason` 必填，≤ 200 字符）
+- 响应 `200`：`{"profile_id": "...", "status": "DISABLED", "disabled_at": "..."}`
+- 规则：存在未终态 job（`QUEUED/TRAINING/EVALUATING/CANCEL_REQUESTED`）引用该 profile 时 `TL-4091`（`detail.reason="IN_FLIGHT_JOBS"`，`detail.job_ids` 给出列表）；停用后**不可新建 job**，历史 job 与评测结论保持只读可查。
+- 状态变化：`ACTIVE → DISABLED`。
 
 ---
 
@@ -347,10 +456,14 @@
 
 ```powershell
 $H = @{ "X-Local-Token" = $env:LOCAL_TOKEN }
+# 方向（profile）：列 ACTIVE 方向 / 描述方向出草案 / 确认启用
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/profiles?status=ACTIVE" -Headers $H
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/profiles/draft" -Headers $H -ContentType "application/json" -Body '{"description":"把商品评论分成好评/差评并抽出品类"}'
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/profiles/review_sentiment/confirm" -Headers $H -ContentType "application/json" -Body '{"confirmed":true}'
 # 上传
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/datasets" -Headers $H -Form @{ file = Get-Item ".\fixtures\mixed.jsonl" }
 # 创建任务（幂等）
-Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/jobs" -Headers (@{ "X-Local-Token"=$env:LOCAL_TOKEN; "Idempotency-Key"=[guid]::NewGuid() }) -ContentType "application/json" -Body '{"dataset_id":"ds_20261231_01","recipe_id":"rc_base_qv"}'
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/jobs" -Headers (@{ "X-Local-Token"=$env:LOCAL_TOKEN; "Idempotency-Key"=[guid]::NewGuid() }) -ContentType "application/json" -Body '{"profile_id":"ticket_extract","dataset_id":"ds_20261231_01","recipe_id":"rc_base_qv"}'
 # 查状态
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/jobs/job_20261231_01" -Headers $H
 # 双路预览

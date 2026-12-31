@@ -14,7 +14,9 @@
 
   <nav class="tabs">
     <button class="tab active" data-view="upload">P1 上传数据</button>
+    <button class="tab" data-view="draft" id="tab-draft" hidden>P1.5 草案确认</button>
     <button class="tab" data-view="report" id="tab-report">P2 质检报告</button>
+    <button class="tab" data-view="eval" id="tab-eval">P5/P6 评测与产物</button>
   </nav>
 
   <main>
@@ -26,6 +28,31 @@
           <label>数据集名称
             <input type="text" id="dataset-name" placeholder="例如 物流工单-1220" maxlength="40" />
           </label>
+
+          <fieldset class="direction">
+            <legend>微调方向</legend>
+            <div class="modes">
+              <label class="check"><input type="radio" name="dir-mode" value="select" checked /> 选已有方向</label>
+              <label class="check"><input type="radio" name="dir-mode" value="describe" /> 描述方向</label>
+            </div>
+            <div id="dir-select">
+              <label>可用方向（仅列 ACTIVE）
+                <select id="profile-select"></select>
+              </label>
+              <p class="hint" id="profile-hint">加载中…</p>
+            </div>
+            <div id="dir-describe" hidden>
+              <label>用一句话描述要抽取什么
+                <textarea id="direction-desc" rows="3" maxlength="500" placeholder="例如：把工单按方向分成 退款/物流/质量"></textarea>
+              </label>
+              <button type="button" id="make-draft-btn" class="ghost">生成草案并审阅</button>
+            </div>
+            <p class="hint warn" id="profile-warn" hidden></p>
+          </fieldset>
+
+          <input type="hidden" id="profile-id" value="ticket_extract" />
+          <input type="hidden" id="profile-version" value="1" />
+          <p class="hint">数据集必须显式绑定 profile 版本（不得默认取当前 ACTIVE）。</p>
           <label>选择文件
             <input type="file" id="dataset-file" accept=".jsonl" required />
           </label>
@@ -41,6 +68,34 @@
           <dt>状态</dt><dd id="ds-state">-</dd>
           <dt>行数</dt><dd id="ds-rows">-</dd>
         </dl>
+      </div>
+    </section>
+
+    <section id="view-draft" class="view" hidden>
+      <div class="card">
+        <div class="report-head">
+          <h2>profile 草案确认</h2>
+          <span class="tag" id="draft-status">PROFILE_DRAFT</span>
+        </div>
+        <dl class="kv">
+          <dt>方向 ID</dt><dd id="draft-id">-</dd>
+          <dt>版本</dt><dd id="draft-version">-</dd>
+          <dt>来源</dt><dd id="draft-source">-</dd>
+          <dt>描述</dt><dd id="draft-desc">-</dd>
+        </dl>
+        <p class="hint" id="draft-valid">-</p>
+        <h3>字段表</h3>
+        <div id="draft-fields" class="msg"></div>
+        <details class="draft-extra">
+          <summary>附属信息（mask / prompt / 默认配方）</summary>
+          <pre id="draft-extra-body" class="json-block"></pre>
+        </details>
+        <div class="actions">
+          <button id="draft-confirm-btn">确认启用</button>
+          <button id="draft-upload-btn" class="ghost">用此草案上传取证数据</button>
+          <button id="draft-back-btn" class="ghost">退回修改</button>
+        </div>
+        <div id="draft-msg" class="msg"></div>
       </div>
     </section>
 
@@ -68,6 +123,94 @@
           <button id="reject-btn" class="danger">拒绝</button>
         </div>
         <div id="approve-msg" class="msg"></div>
+      </div>
+    </section>
+
+    <section id="view-eval" class="view" hidden>
+      <div class="card">
+        <div class="report-head">
+          <h2>配对评测报告</h2>
+          <button id="eval-refresh-btn" class="ghost">刷新</button>
+        </div>
+        <div class="picker">
+          <label>评测 ID
+            <input type="text" id="eval-id" placeholder="ev_xxxxxxxxxx" />
+          </label>
+          <button id="load-eval-btn" class="ghost">加载</button>
+        </div>
+        <div id="eval-body" class="msg">尚无评测记录</div>
+      </div>
+
+      <div class="card" id="eval-filter-card" hidden>
+        <h2>逐题结果</h2>
+        <div class="eval-filters">
+          <label class="check"><input type="checkbox" id="only-mismatch" /> 只看两路差异</label>
+          <div class="tag-filters" id="eval-tags"></div>
+        </div>
+        <div id="eval-items" class="msg"></div>
+        <div class="actions">
+          <button id="eval-prev" class="ghost" disabled>上一页</button>
+          <button id="eval-next" class="ghost" disabled>下一页</button>
+          <span id="eval-page" class="hint"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="report-head">
+          <h2>产物与发布状态</h2>
+          <span class="tag" id="release-state">-</span>
+        </div>
+        <div class="picker">
+          <label>任务 ID
+            <input type="text" id="artifact-job-id" placeholder="job_xxxxxxxxxx" />
+          </label>
+          <button id="load-artifacts-btn" class="ghost">加载产物</button>
+        </div>
+        <p class="hint">合并 / GGUF / 量化按 09 §6 走手工搬运，本页只登记与展示，不提供一键部署。</p>
+        <div id="artifact-body" class="msg">尚未加载</div>
+      </div>
+
+      <div class="card">
+        <h2>双路预览</h2>
+        <p class="hint">同一段文本，同 prompt、同解码；按该任务冻结的 profile 快照判定输出是否合规。</p>
+        <form id="preview-form">
+          <label>输入文本（≤ 2000 字符）
+            <textarea id="preview-text" rows="3" maxlength="2000" placeholder="粘贴一条符合当前方向的文本"></textarea>
+          </label>
+          <div class="picker">
+            <label>基座类型
+              <select id="preview-base-type">
+                <option value="ollama">ollama</option>
+                <option value="peft">peft</option>
+              </select>
+            </label>
+            <label>基座模型
+              <input type="text" id="preview-base-model" value="qwen2.5:1.5b" />
+            </label>
+          </div>
+          <div class="picker">
+            <label>候选类型
+              <select id="preview-cand-type">
+                <option value="ollama">ollama</option>
+                <option value="peft">peft</option>
+              </select>
+            </label>
+            <label>候选模型
+              <input type="text" id="preview-cand-model" value="ticket-lora-q4" />
+            </label>
+            <label>适配器路径（peft 候选才需要）
+              <input type="text" id="preview-adapter" placeholder="artifacts/job_xxx/adapter" />
+            </label>
+          </div>
+          <div class="picker">
+            <label>判定方向（未填任务 ID 时按此版本）
+              <select id="preview-profile"></select>
+            </label>
+          </div>
+          <p class="hint" id="preview-profile-hint">未绑定任务：按上方选择的 ACTIVE 方向判定。</p>
+          <button type="submit" id="preview-btn">运行双路预览</button>
+        </form>
+        <div id="preview-body" class="msg">尚未运行</div>
       </div>
     </section>
   </main>

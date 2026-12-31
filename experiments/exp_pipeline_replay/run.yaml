@@ -1,0 +1,93 @@
+exp_id: exp_pipeline_replay
+parent: null
+created_at: '2026-12-31T05:23:35+00:00'
+owner: self
+purpose: pipeline_selfcheck
+inputs:
+  dataset_id: replay_holdout
+  dataset_sha256: e134ddd2a6e3cf5a1a5dcd50fa69a16bff56b1fdd1ede2dfac63111920667925
+  split_meta_sha256: c033dd26c3c17abacf43fffcc3e576204c81bd806f66e1ad9bd2c06fc683a970
+  test_frozen_sha256: 20b14a2008ba911909774a93e1f9782e234651fab78a0d45ef638ddbe1b8ea33
+  schema_version: ticket-schema-v1
+  template: qwen
+  cutoff_len: 1024
+  teacher_batch_id: synthetic_no_teacher
+  source_split: unknown
+baseline:
+  kind: base
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  precision: bf16
+  prompt_mode: zero_shot
+  backend: replay
+candidate:
+  kind: adapter
+  model: artifacts/job_replay/adapter
+  sha256: unknown
+  backend: replay
+recipe:
+  id: rc_base_qv
+  base_model: Qwen/Qwen2.5-1.5B-Instruct
+  lora_target: q_proj,v_proj
+  lora_rank: 8
+  lora_alpha: 16
+  lr: 5.0e-05
+  epochs: 3
+  batch_size: 2
+  grad_accum: 4
+  cutoff_len: 1024
+  quantization_bit: 4
+  seed: 42
+code:
+  git_tag: unknown
+  git_commit: unknown
+  llamafactory_commit: unknown
+env:
+  gpu: none（本机回放验证）
+  python: 3.11.9
+  torch: unknown
+  transformers: unknown
+  peft: unknown
+  bitsandbytes: unknown
+  llama_cpp_release: unknown
+  ollama_version: unknown
+inference:
+  max_new_tokens: 256
+  temperature: 0.0
+  do_sample: false
+  batch_size: 8
+  decoding:
+    do_sample: false
+    num_beams: 1
+    repetition_penalty: 1.0
+    padding_side: left
+    timeout_ms: 60000
+eval:
+  split: TEST
+  eval_run_id: ev_44c36b2a7f
+  n_samples: 200
+  independent_groups: 60
+  backend: replay
+  formal: false
+result:
+  schema_pass_rate_a: 0.715
+  schema_pass_rate_b: 0.85
+  em_a: 0.62
+  em_b: 0.8
+  em_delta: 0.18
+  ci_low: 0.115
+  ci_high: 0.25
+  mcnemar_p: 1.0e-06
+  macro_f1_a: 0.8799
+  macro_f1_b: 0.9397
+  bootstrap:
+    n_boot: 1000
+    seed: 42
+    unit: question
+  conclusion: IMPROVED
+  conclusion_reason: 置信区间下界 0.115 > 0，候选优于基线（Δ=+0.180）
+artifacts: []
+review:
+  reviewer: self
+  reviewed_at: '2026-12-31T05:23:35+00:00'
+  invalidated: false
+  notes: 回放数据只用于链路验证，不得作为实验结论引用（12 §5.3）

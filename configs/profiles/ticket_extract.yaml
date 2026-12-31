@@ -1,0 +1,43 @@
+# 内置示例方向：客服工单抽取（07 §1.2，example: true）
+# 字段名与枚举值不得改写；要改定义必须把 version +1。
+profile_id: ticket_extract
+version: 1
+example: true
+source: builtin
+output:
+  extra_fields: reject
+  fields:
+    - name: issue_type
+      type: enum
+      values: [退款, 物流, 质量, 发票, 账号, 其他]
+      required: true
+      nullable: false
+    - name: order_id
+      type: string
+      pattern: '^[A-Z]{2}\d{8,12}$'
+      required: false
+      nullable: true
+    - name: sentiment
+      type: enum
+      values: [positive, neutral, negative]
+      required: true
+      nullable: false
+    - name: refund_request
+      type: boolean
+      required: true
+      nullable: false
+    - name: product_category
+      type: string
+      max_length: 16
+      required: false
+      nullable: true
+mask:
+  - field: order_id
+    rule: upper
+  - field: product_category
+    rule: trim
+prompt:
+  system: "你是客服工单信息抽取助手，只输出严格 JSON，不要解释。"
+  template_version: v1
+  max_new_tokens: 256
+default_recipe_id: rc_base_qv

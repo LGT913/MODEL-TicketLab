@@ -1,4 +1,4 @@
-from tests.conftest import API, make_payload, to_jsonl, upload
+from tests.conftest import API, PROFILE, make_payload, to_jsonl, upload
 
 
 def test_upload_valid_dataset(client):
@@ -6,7 +6,7 @@ def test_upload_valid_dataset(client):
     resp = client.post(
         f"{API}/datasets",
         files={"file": ("tickets.jsonl", to_jsonl(rows), "application/jsonl")},
-        data={"name": "物流工单"},
+        data={"name": "物流工单", **PROFILE},
     )
     assert resp.status_code == 201, resp.text
     body = resp.json()
@@ -38,7 +38,7 @@ def test_upload_rejects_bom(client):
     resp = client.post(
         f"{API}/datasets",
         files={"file": ("bom.jsonl", b"\xef\xbb\xbf" + to_jsonl(rows), "application/jsonl")},
-        data={"name": "bom"},
+        data={"name": "bom", **PROFILE},
     )
     assert resp.status_code == 400
     assert "BOM" in resp.json()["message"]
@@ -49,7 +49,7 @@ def test_upload_rejects_non_jsonl_filename(client):
     resp = client.post(
         f"{API}/datasets",
         files={"file": ("tickets.csv", to_jsonl(rows), "text/csv")},
-        data={"name": "csv"},
+        data={"name": "csv", **PROFILE},
     )
     assert resp.status_code == 400
     assert resp.json()["code"] == "TL-4001"
@@ -61,7 +61,7 @@ def test_upload_bad_json_line_is_rejected_state(client):
     resp = client.post(
         f"{API}/datasets",
         files={"file": ("broken.jsonl", broken, "application/jsonl")},
-        data={"name": "坏行"},
+        data={"name": "坏行", **PROFILE},
     )
     assert resp.status_code == 201
     body = resp.json()

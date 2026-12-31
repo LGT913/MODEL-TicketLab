@@ -1,0 +1,62 @@
+# 评测自检：两路使用同一份响应，em_delta 必须为 0、mcnemar_p 必须为 1.0
+# 用法：python -m evals.compare --config configs/eval-selftest.yaml
+exp_id: exp_selftest
+split: TEST
+frozen: data/splits/test_frozen.jsonl
+allow_test: true
+write_experiment: false     # 自检不落实验记录，避免污染 experiments/
+n_boot: 1000
+seed: 42
+purpose: pipeline_selfcheck
+
+inputs:
+  dataset_id: replay_holdout
+  dataset_sha256: e134ddd2a6e3cf5a1a5dcd50fa69a16bff56b1fdd1ede2dfac63111920667925
+  schema_version: ticket-schema-v1
+  cutoff_len: 1024
+  teacher_batch_id: synthetic_no_teacher
+
+recipe:
+  id: rc_base_qv
+  base_model: Qwen/Qwen2.5-1.5B-Instruct
+  lora_target: q_proj,v_proj
+  lora_rank: 8
+  lora_alpha: 16
+  lr: 5.0e-5
+  epochs: 3
+  batch_size: 2
+  grad_accum: 4
+  cutoff_len: 1024
+  quantization_bit: 4
+  seed: 42
+
+baseline:
+  kind: base
+  type: replay
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  precision: bf16
+  prompt_mode: zero_shot
+  responses: fixtures/eval/responses_base.jsonl
+
+candidate:                   # 故意与 baseline 同源：触发「同一模型当两路」自检
+  kind: adapter
+  type: replay
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  responses: fixtures/eval/responses_base.jsonl
+
+generation:
+  template: qwen
+  max_new_tokens: 256
+  temperature: 0.0
+  batch_size: 8
+
+env:
+  gpu: none（本机自检）
+  torch: unknown
+  transformers: unknown
+  peft: unknown
+  bitsandbytes: unknown
+  llama_cpp_release: unknown
+  ollama_version: unknown
+
+notes: "同一模型当两路，用于验证 em_delta=0 与 McNemar 退化情况"
