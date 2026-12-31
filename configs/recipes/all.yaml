@@ -1,0 +1,14 @@
+# 配方 rc_all（07 §7.1 X-01 对照：全线性层挂 LoRA）
+recipe_id: rc_all
+name: 1.5B QLoRA 全层对照（X-01）
+base_model: Qwen/Qwen2.5-1.5B-Instruct
+template: qwen
+lora_target: all
+lora_rank: 8
+lora_alpha: 16
+lr: 5.0e-5
+epochs: 3
+batch_size: 2
+grad_accum: 4
+cutoff_len: 1024
+is_active: 1

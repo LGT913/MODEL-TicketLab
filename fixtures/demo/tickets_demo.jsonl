@@ -1,0 +1,10 @@
+{"instruction":"你是客服工单信息抽取助手","input":"客户：我12号下单的耳机到现在还没到，能退款吗","output":"{\"issue_type\":\"物流\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":true,\"product_category\":\"耳机\"}"}
+{"instruction":"你是客服工单信息抽取助手","input":"订单 SF1234567890 显示已签收但我没收到，麻烦查一下","output":"{\"issue_type\":\"物流\",\"order_id\":\"SF1234567890\",\"sentiment\":\"negative\",\"refund_request\":false,\"product_category\":\"手机配件\"}"}
+{"instruction":"你是客服工单信息抽取助手","input":"收到货后发现屏幕有划痕，想换一台新的","output":"{\"issue_type\":\"质量\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":false,\"product_category\":\"手机\"}"}
+{"instruction":"你是客服工单信息抽取助手","input":"发票抬头写错了，能帮我重开一张吗","output":"{\"issue_type\":\"发票\",\"order_id\":null,\"sentiment\":\"neutral\",\"refund_request\":false,\"product_category\":null}"}
+{"instruction":"你是客服工单信息抽取助手","input":"账号登录不上，验证码一直收不到，麻烦处理","output":"{\"issue_type\":\"账号\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":false,\"product_category\":null}"}
+{"instruction":"你是客服工单信息抽取助手","input":"这个充电宝用了一周就鼓包了，太危险了，我要退款","output":"{\"issue_type\":\"质量\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":true,\"product_category\":\"充电宝\"}"}
+{"instruction":"你是客服工单信息抽取助手","input":"快递显示在派送中三天没动过，什么情况","output":"{\"issue_type\":\"物流\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":false,\"product_category\":null}"}
+{"instruction":"你是客服工单信息抽取助手","input":"东西收到了，包装完好，感谢你们的快速发货","output":"{\"issue_type\":\"其他\",\"order_id\":null,\"sentiment\":\"positive\",\"refund_request\":false,\"product_category\":null}"}
+{"instruction":"你是客服工单信息抽取助手","input":"申请退款三天了还没到账，钱到底什么时候退","output":"{\"issue_type\":\"退款\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":true,\"product_category\":null}"}
+{"instruction":"你是客服工单信息抽取助手","input":"买的数据线插上没反应，是不是坏的","output":"{\"issue_type\":\"质量\",\"order_id\":null,\"sentiment\":\"negative\",\"refund_request\":false,\"product_category\":\"数据线\"}"}

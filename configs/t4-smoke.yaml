@@ -1,0 +1,7 @@
+# 云端 smoke 运行配置（09 §3.2 / TC-15）：11 步，只验证装配与产物可用
+# 用法：python -m worker.train --config configs/t4-smoke.yaml --max-steps 11
+recipe_id: rc_base_qv
+dataset: fixtures/demo/tickets_demo.jsonl
+output_dir: artifacts/smoke
+max_steps: 11
+seed: 42

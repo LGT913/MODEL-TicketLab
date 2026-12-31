@@ -1,0 +1,15 @@
+# 配方 rc_base_qv（07 §7.1 P0 基线）
+# 改这里 = 改配方；DB 的 recipe 表在启动时按本目录同步，代码里不写死超参。
+recipe_id: rc_base_qv
+name: 1.5B QLoRA 基线（Q/V）
+base_model: Qwen/Qwen2.5-1.5B-Instruct
+template: qwen            # 必须为 qwen（RISK-05：训练/评测/Modelfile 三处一致）
+lora_target: q_proj,v_proj
+lora_rank: 8
+lora_alpha: 16
+lr: 5.0e-5
+epochs: 3
+batch_size: 2
+grad_accum: 4
+cutoff_len: 1024
+is_active: 1

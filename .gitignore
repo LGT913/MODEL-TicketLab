@@ -1,0 +1,42 @@
+# 依赖与虚拟环境
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 运行时数据（含上传数据集、SQLite、产物、日志，禁止入库）
+data/
+artifacts/
+logs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.gguf
+*.safetensors
+*.bin
+
+# 本地临时与工具产物
+.tmp/
+.screenshots/
+.trae-html-share-packages/
+node_modules/
+dist/
+build/
+
+# 密钥与个人配置
+.env
+.env.*
+*.pem
+*.key
+configs/local*.yaml
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

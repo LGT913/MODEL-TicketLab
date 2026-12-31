@@ -1,0 +1,6 @@
+{"instruction": "你是客服工单信息抽取助手", "input": "订单 AB1234567890 一直没发货", "output": "{\"issue_type\": \"物流\", \"order_id\": \"AB1234567890\", \"sentiment\": \"negative\"}"}
+{"instruction": "你是客服工单信息抽取助手", "input": "我要退款", "output": "not-a-json"}
+{"instruction": "你是客服工单信息抽取助手", "input": "订单号写错的样例", "output": "{\"issue_type\": \"物流\", \"order_id\": \"12345\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"服装\"}"}
+{"instruction": "你是客服工单信息抽取助手", "input": "情绪字段越界的样例", "output": "{\"issue_type\": \"退款\", \"order_id\": \"AB1234567894\", \"sentiment\": \"angry\", \"refund_request\": true, \"product_category\": \"食品\"}"}
+{"instruction": "你是客服工单信息抽取助手", "input": "这条是正常样本，用于对照", "output": "{\"issue_type\": \"物流\", \"order_id\": \"SF1234567892\", \"sentiment\": \"negative\", \"refund_request\": false, \"product_category\": \"服装\"}"}
+{"instruction": "你是客服工单信息抽取助手", "input": "这条也是正常样本，用于对照", "output": "{\"issue_type\": \"发票\", \"order_id\": null, \"sentiment\": \"neutral\", \"refund_request\": false, \"product_category\": \"图书\"}"}

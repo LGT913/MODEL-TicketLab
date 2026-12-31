@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TicketLab · 数据集</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>TicketLab 微调实验台</h1>
+    <span class="tag">M1 · 数据集接入</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="upload">P1 上传数据</button>
+    <button class="tab" data-view="report" id="tab-report">P2 质检报告</button>
+  </nav>
+
+  <main>
+    <section id="view-upload" class="view">
+      <div class="card">
+        <h2>上传训练数据</h2>
+        <p class="hint">仅接受 .jsonl，≤ 50 MB、≤ 5000 行，UTF-8 无 BOM。每行含 instruction / input / output。</p>
+        <form id="upload-form">
+          <label>数据集名称
+            <input type="text" id="dataset-name" placeholder="例如 物流工单-1220" maxlength="40" />
+          </label>
+          <label>选择文件
+            <input type="file" id="dataset-file" accept=".jsonl" required />
+          </label>
+          <button type="submit" id="upload-btn">上传并质检</button>
+        </form>
+        <div id="upload-msg" class="msg"></div>
+      </div>
+
+      <div class="card" id="state-card" hidden>
+        <h2>当前数据集</h2>
+        <dl class="kv">
+          <dt>ID</dt><dd id="ds-id">-</dd>
+          <dt>状态</dt><dd id="ds-state">-</dd>
+          <dt>行数</dt><dd id="ds-rows">-</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="view-report" class="view" hidden>
+      <div class="card">
+        <div class="report-head">
+          <h2>质检报告</h2>
+          <button id="refresh-btn" class="ghost">刷新</button>
+        </div>
+        <div class="picker">
+          <label>数据集 ID
+            <input type="text" id="report-ds-id" placeholder="ds_xxxxxxxxxxxx" />
+          </label>
+          <button id="load-report-btn" class="ghost">加载报告</button>
+        </div>
+        <div id="report-body" class="msg">尚无可展示的报告</div>
+      </div>
+
+      <div class="card" id="approve-card" hidden>
+        <h2>审批</h2>
+        <p class="hint">硬错误必须为 0；存在软风险时需勾选确认后方可批准。</p>
+        <label class="check"><input type="checkbox" id="confirm-risk" /> 我已阅读软风险，确认继续</label>
+        <div class="actions">
+          <button id="approve-btn">批准</button>
+          <button id="reject-btn" class="danger">拒绝</button>
+        </div>
+        <div id="approve-msg" class="msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
